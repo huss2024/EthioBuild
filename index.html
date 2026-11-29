@@ -1056,7 +1056,7 @@
                   <span class="text-blue-600 text-xs">▼</span> Roof truss &amp; purlins (optional)
                 </summary>
                 <div class="px-3 pb-3 text-xs space-y-2">
-                  <p class="text-gray-500">Choose truss system; quantities auto-link when you Generate BOQ (roof area × factors). Collapse when not needed.</p>
+                  <p class="text-gray-500">Optional. Pick truss type; enter qty or use Auto-fill. Leave closed if RC deck / no truss.</p>
                   <div class="grid sm:grid-cols-3 gap-2">
                     <div>
                       <label class="text-gray-500">Truss type</label>
@@ -1093,7 +1093,7 @@
                   <span class="text-blue-600 text-xs">▼</span> Steel structure — RHS / SHS / CHS / angles (optional)
                 </summary>
                 <div class="px-3 pb-3 text-xs space-y-2">
-                  <p class="text-gray-500">Enter fabricated weight (kg) or run length × unit weight. Use for portal frames, columns, beams, braces. Collapsed by default.</p>
+                  <p class="text-gray-500">Optional. Enter kg totals, or length × kg/m then Add. Leave closed for RC-only buildings.</p>
                   <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     <div>
                       <label class="text-gray-500">Section type</label>
@@ -1134,9 +1134,14 @@
               </details>
 
 
-              <div id="slabPanelsSection" class="mt-4 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20">
-                <h4 class="font-semibold text-sm text-emerald-900 dark:text-emerald-200 mb-1">Slab panels &amp; slab rebar</h4>
-                <p class="text-[11px] text-slate-600 dark:text-slate-300 mb-2">Separate from columns/beams. Add each panel with <strong>floor level</strong>, short &amp; long sides. App suggests +ve / −ve / distribution bars. Totals join the main rebar total.</p>
+              <details id="slabPanelsSection" class="section-collapse mt-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20">
+                <summary class="cursor-pointer list-none px-3 py-2 flex items-center gap-2">
+                  <span class="text-emerald-700 dark:text-emerald-300 text-xs collapse-arrow">▼</span>
+                  <span class="font-semibold text-sm text-emerald-900 dark:text-emerald-200">Slab panels &amp; slab rebar</span>
+                  <span class="text-xs font-normal text-gray-500">— optional · floors / Nos / shapes</span>
+                </summary>
+                <div class="px-3 pb-3">
+                <p class="text-[11px] text-slate-600 dark:text-slate-300 mb-2">Add panels by floor. Use <strong>Nos</strong> for identical panels. <strong>Suggest bars</strong> for the active panel. GF without basement = slab on grade.</p>
                 <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-2 text-xs">
                   <div>
                     <label class="block text-[10px] text-gray-500 mb-0.5">Floor level</label>
@@ -1235,15 +1240,16 @@
                 </div>
                 </details>
                 <p class="text-[10px] text-slate-500 mt-1">Slab subtotal: <strong id="slabRebarKg">0</strong> kg — included in total scheduled rebar above.</p>
-              </div>
+                </div>
+              </details>
 
               <!-- Easy slab rebar helper -->
 
               <details class="mt-3 section-collapse rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30">
               <summary class="cursor-pointer list-none px-3 py-2 flex items-center gap-2">
                 <span class="text-emerald-700 dark:text-emerald-300 text-xs collapse-arrow">▼</span>
-                <span class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">Slab rebar helper (easy)</span>
-                <span class="text-xs font-normal text-gray-500">— optional</span>
+                <span class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">Slab rebar helper</span>
+                <span class="text-xs font-normal text-gray-500">— optional quick estimate</span>
               </summary>
               <div class="px-3 pb-3">
                 <h4 class="hidden">Slab rebar helper (easy)</h4>
@@ -1316,7 +1322,7 @@
 
               <details class="mb-3 section-collapse rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
               <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                <span class="text-blue-600 text-xs collapse-arrow">▼</span> Slab steel layout guide (optional)
+                <span class="text-blue-600 text-xs collapse-arrow">▼</span> Slab steel pictures (optional)
                 <span class="font-normal text-xs text-slate-500">— pictures &amp; one-way / two-way help</span>
               </summary>
               <div class="px-3 pb-3">
@@ -1419,9 +1425,13 @@
 
               
               Total scheduled rebar: <strong id="rebarScheduleTotal">0</strong> kg (<span id="rebarScheduleTonne">0</span> t) — includes <strong>main bars + stirrups/links</strong> (from Ø, spacing and member size). Ethiopian practice: often S-300 for ≤Ø12, S-400 for &gt;Ø12; S-500 for high-strength — adjust grade per row. Columns, beams, strap beams, pads and combined footings use closed stirrups; piles use spiral/rings.</p>
-              <div class="grid sm:grid-cols-3 gap-2 mt-3 text-sm">
+              <details class="section-collapse mt-3 rounded-lg border border-gray-200 dark:border-gray-700">
+              <summary class="cursor-pointer list-none px-2 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                <span class="text-blue-600 text-xs">▼</span> Material defaults &amp; rebar grades <span class="text-xs font-normal text-gray-500">— cement, sand, CGI, grades</span>
+              </summary>
+              <div class="px-2 pb-2 grid sm:grid-cols-3 gap-2 text-sm">
                 <div>
-                  <label class="block text-xs text-gray-500 mb-0.5">Cement type (ETB/50kg bag; 1 quintal = 2 bags)</label>
+                  <label class="block text-xs text-gray-500 mb-0.5">Cement type (ETB/50kg bag)</label>
                   <select id="specCement" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
                     <option value="cement_opc">OPC 42.5</option>
                     <option value="cement_ppc">PPC</option>
@@ -1513,6 +1523,9 @@
                 </div>
               </div>
             </div>
+
+              </div>
+              </details>
 
             <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
               <h3 class="font-semibold mb-1 text-sm">Quick Actions</h3>
@@ -4729,9 +4742,16 @@
 
     function forceSetupCardsCollapsed() {
       document.querySelectorAll('details.setup-card').forEach(d => { d.open = false; });
+      // Optional blocks: truss, steel, slab panels, helpers — always start closed
+      document.querySelectorAll('details.section-collapse').forEach(d => { d.open = false; });
+      const slab = document.getElementById('slabPanelsSection');
+      if (slab) slab.open = false;
     }
     document.addEventListener('DOMContentLoaded', forceSetupCardsCollapsed);
     window.addEventListener('load', forceSetupCardsCollapsed);
+    // Re-assert after short delay (other scripts may expand)
+    setTimeout(forceSetupCardsCollapsed, 100);
+    setTimeout(forceSetupCardsCollapsed, 500);
 
     
     function onSoilChange() {
