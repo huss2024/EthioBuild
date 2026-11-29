@@ -1093,32 +1093,50 @@
                   <span class="text-blue-600 text-xs">▼</span> Steel structure — RHS / SHS / CHS / angles (optional)
                 </summary>
                 <div class="px-3 pb-3 text-xs space-y-2">
-                  <p class="text-gray-500">Optional. Enter kg totals, or length × kg/m then Add. Leave closed for RC-only buildings.</p>
-                  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                  <p class="text-gray-500">Enter <strong>shape + dimensions + thickness + length</strong> — app calculates kg/m and weight. Leave closed for RC-only buildings.</p>
+                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                     <div>
                       <label class="text-gray-500">Section type</label>
-                      <select id="specSteelSection" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                        <option value="rhs">RHS (rectangular)</option>
-                        <option value="shs">SHS (square)</option>
+                      <select id="specSteelSection" onchange="onSteelTypeChange()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                        <option value="rhs">RHS (rectangular tube)</option>
+                        <option value="shs">SHS (square tube)</option>
                         <option value="chs">CHS (circular / pipe)</option>
-                        <option value="angle">Angle L</option>
-                        <option value="ibeam">I-beam / UB</option>
-                        <option value="channel">Channel C/U</option>
+                        <option value="angle">Angle L (equal)</option>
+                        <option value="ibeam">I-beam / UB (approx)</option>
+                        <option value="channel">Channel C/U (approx)</option>
                       </select>
                     </div>
-                    <div>
-                      <label class="text-gray-500">Size (e.g. 150×100×5 or Ø114×5)</label>
-                      <input id="steelSize" type="text" placeholder="150x100x5" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    <div id="steelDimAWrap">
+                      <label class="text-gray-500" id="steelDimALabel">Height H (mm)</label>
+                      <input id="steelDimA" type="number" step="1" min="10" value="150" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div id="steelDimBWrap">
+                      <label class="text-gray-500" id="steelDimBLabel">Width B (mm)</label>
+                      <input id="steelDimB" type="number" step="1" min="10" value="100" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
                     </div>
                     <div>
-                      <label class="text-gray-500">Unit weight (kg/m)</label>
-                      <input id="steelKgPerM" type="number" step="0.1" value="12" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                      <label class="text-gray-500" id="steelThkLabel">Thickness t (mm)</label>
+                      <input id="steelThk" type="number" step="0.5" min="1" value="5" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
                     </div>
                     <div>
-                      <label class="text-gray-500">Total length (m)</label>
-                      <input id="steelLenM" type="number" step="0.1" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                      <label class="text-gray-500">Length of this member (m)</label>
+                      <input id="steelLenM" type="number" step="0.1" min="0" value="0" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Nos (same size)</label>
+                      <input id="steelNos" type="number" step="1" min="1" value="1" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
                     </div>
                   </div>
+                  <div class="flex flex-wrap items-center gap-3 p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm">
+                    <span>Calculated: <strong id="steelKgmOut">—</strong> kg/m</span>
+                    <span>This entry: <strong id="steelWtOut">0</strong> kg</span>
+                    <span class="text-gray-500 text-[10px]" id="steelSizeOut"></span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="addSteelFromSize()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-medium">+ Add to takeoff totals</button>
+                    <button type="button" onclick="calcSteelKgm()" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg text-xs">Recalculate</button>
+                  </div>
+                  <p class="text-[10px] text-gray-500 font-medium mt-1">Running totals (edit if needed) → Generate BOQ</p>
                   <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     <div><label class="text-gray-500">RHS total (kg)</label><input id="to_steel_rhs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
                     <div><label class="text-gray-500">SHS total (kg)</label><input id="to_steel_shs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
@@ -1129,7 +1147,6 @@
                     <div><label class="text-gray-500">Plates (kg)</label><input id="to_steel_plate" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
                     <div><label class="text-gray-500">Bolts (kg)</label><input id="to_steel_bolt" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
                   </div>
-                  <button type="button" onclick="addSteelFromSize()" class="px-3 py-1.5 bg-slate-700 text-white rounded-lg text-xs">Add length × kg/m into selected type</button>
                 </div>
               </details>
 
@@ -3208,21 +3225,124 @@
 
 
     
-    function addSteelFromSize() {
+
+    // Steel density 7850 kg/m³ — cross-section from dimensions (mm) → kg/m
+    function steelKgmFromDims(type, a, b, t) {
+      a = Math.max(0, Number(a) || 0);
+      b = Math.max(0, Number(b) || 0);
+      t = Math.max(0, Number(t) || 0);
+      if (t <= 0) return 0;
+      let areaMm2 = 0; // mm²
+      if (type === 'rhs') {
+        // rectangular hollow: outer a×b, thickness t
+        if (a <= 2*t || b <= 2*t) areaMm2 = a * b;
+        else areaMm2 = a*b - (a-2*t)*(b-2*t);
+      } else if (type === 'shs') {
+        const s = a || b;
+        if (s <= 2*t) areaMm2 = s * s;
+        else areaMm2 = s*s - (s-2*t)*(s-2*t);
+      } else if (type === 'chs') {
+        // a = outer diameter
+        const od = a || b;
+        if (od <= 2*t) areaMm2 = Math.PI * od * od / 4;
+        else areaMm2 = Math.PI * t * (od - t);
+      } else if (type === 'angle') {
+        // equal angle leg a, thickness t (b unused or same)
+        const L = a || b;
+        areaMm2 = t * (2 * L - t);
+      } else if (type === 'ibeam') {
+        // approx: height a, flange width b, thickness t for web+flanges simplified
+        // area ≈ 2*b*t + (a-2*t)*t
+        areaMm2 = 2 * b * t + Math.max(0, a - 2*t) * t;
+      } else if (type === 'channel') {
+        // approx channel height a, flange b, thickness t
+        areaMm2 = a * t + 2 * Math.max(0, b - t) * t;
+      }
+      // mm² → m² * 7850 kg/m³ = kg/m
+      return Math.round(areaMm2 * 1e-6 * 7850 * 100) / 100;
+    }
+
+    function onSteelTypeChange() {
       const t = document.getElementById('specSteelSection')?.value || 'rhs';
-      const kgm = parseFloat(document.getElementById('steelKgPerM')?.value) || 0;
+      const la = document.getElementById('steelDimALabel');
+      const lb = document.getElementById('steelDimBLabel');
+      const bw = document.getElementById('steelDimBWrap');
+      const th = document.getElementById('steelThkLabel');
+      if (t === 'chs') {
+        if (la) la.textContent = 'Outer diameter Ø (mm)';
+        if (bw) bw.classList.add('hidden');
+        if (th) th.textContent = 'Wall thickness t (mm)';
+      } else if (t === 'shs') {
+        if (la) la.textContent = 'Side (mm)';
+        if (bw) bw.classList.add('hidden');
+        if (th) th.textContent = 'Thickness t (mm)';
+      } else if (t === 'angle') {
+        if (la) la.textContent = 'Leg length (mm)';
+        if (bw) bw.classList.add('hidden');
+        if (th) th.textContent = 'Thickness t (mm)';
+      } else if (t === 'ibeam') {
+        if (la) la.textContent = 'Height H (mm)';
+        if (lb) lb.textContent = 'Flange width B (mm)';
+        if (bw) bw.classList.remove('hidden');
+        if (th) th.textContent = 'Approx. thickness t (mm)';
+      } else if (t === 'channel') {
+        if (la) la.textContent = 'Height H (mm)';
+        if (lb) lb.textContent = 'Flange B (mm)';
+        if (bw) bw.classList.remove('hidden');
+        if (th) th.textContent = 'Thickness t (mm)';
+      } else {
+        if (la) la.textContent = 'Height H (mm)';
+        if (lb) lb.textContent = 'Width B (mm)';
+        if (bw) bw.classList.remove('hidden');
+        if (th) th.textContent = 'Thickness t (mm)';
+      }
+      calcSteelKgm();
+    }
+
+    function calcSteelKgm() {
+      const type = document.getElementById('specSteelSection')?.value || 'rhs';
+      const a = parseFloat(document.getElementById('steelDimA')?.value) || 0;
+      const b = parseFloat(document.getElementById('steelDimB')?.value) || 0;
+      const thk = parseFloat(document.getElementById('steelThk')?.value) || 0;
       const len = parseFloat(document.getElementById('steelLenM')?.value) || 0;
-      const add = Math.round(kgm * len * 10) / 10;
-      if (!(add > 0)) {
-        if (typeof showToast === 'function') showToast('Enter unit weight (kg/m) and total length (m)');
+      const nos = Math.max(1, parseInt(document.getElementById('steelNos')?.value, 10) || 1);
+      const kgm = steelKgmFromDims(type, a, b, thk);
+      const wt = Math.round(kgm * len * nos * 10) / 10;
+      const out = document.getElementById('steelKgmOut');
+      const wtOut = document.getElementById('steelWtOut');
+      const sizeOut = document.getElementById('steelSizeOut');
+      if (out) out.textContent = kgm > 0 ? kgm.toFixed(2) : '—';
+      if (wtOut) wtOut.textContent = String(wt);
+      if (sizeOut) {
+        if (type === 'chs') sizeOut.textContent = 'Ø' + a + '×' + thk + ' mm';
+        else if (type === 'shs' || type === 'angle') sizeOut.textContent = a + '×' + thk + ' mm';
+        else sizeOut.textContent = a + '×' + b + '×' + thk + ' mm';
+      }
+      return { kgm, wt, type, nos, len };
+    }
+
+    function addSteelFromSize() {
+      const r = calcSteelKgm();
+      if (!(r.wt > 0)) {
+        if (typeof showToast === 'function') showToast('Enter dimensions, thickness and length');
         return;
       }
       const map = { rhs:'to_steel_rhs', shs:'to_steel_shs', chs:'to_steel_chs', angle:'to_steel_angle', ibeam:'to_steel_ibeam', channel:'to_steel_channel' };
-      const id = map[t] || 'to_steel_rhs';
+      const id = map[r.type] || 'to_steel_rhs';
       const el = document.getElementById(id);
-      if (el) el.value = Math.round((parseFloat(el.value) || 0) + add);
-      if (typeof showToast === 'function') showToast('Added ' + add + ' kg to ' + t.toUpperCase() + (document.getElementById('steelSize')?.value ? ' (' + document.getElementById('steelSize').value + ')' : ''));
+      if (el) el.value = Math.round(((parseFloat(el.value) || 0) + r.wt) * 10) / 10;
+      // small allowance plates/bolts ~3% of member weight if empty-ish
+      const pl = document.getElementById('to_steel_plate');
+      const bt = document.getElementById('to_steel_bolt');
+      if (pl && (parseFloat(pl.value)||0) === 0) pl.value = Math.round(r.wt * 0.04 * 10) / 10;
+      else if (pl) pl.value = Math.round(((parseFloat(pl.value)||0) + r.wt * 0.02) * 10) / 10;
+      if (bt && (parseFloat(bt.value)||0) === 0) bt.value = Math.round(r.wt * 0.015 * 10) / 10;
+      else if (bt) bt.value = Math.round(((parseFloat(bt.value)||0) + r.wt * 0.01) * 10) / 10;
+      if (typeof showToast === 'function') {
+        showToast('Added ' + r.wt + ' kg ' + r.type.toUpperCase() + ' (' + r.kgm.toFixed(2) + ' kg/m × ' + r.len + ' m × ' + r.nos + ')');
+      }
     }
+
 
     function addSlabPanel() {
       const floor = document.getElementById('spFloor')?.value || 'GF';
