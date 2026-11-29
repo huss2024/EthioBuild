@@ -739,6 +739,10 @@
                     <option value="2000x2400">2000 × 2400 mm (industrial)</option>
                     <option value="3000x3000">3000 × 3000 mm (vehicle / shutter)</option>
                   </select>
+                  <div class="flex gap-1 mt-1">
+                    <input id="doorExtCustomW" type="number" placeholder="W mm" class="w-1/2 px-2 py-1 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs" title="Custom width mm">
+                    <input id="doorExtCustomH" type="number" placeholder="H mm" class="w-1/2 px-2 py-1 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs" title="Custom height mm">
+                  </div>
                   <select id="specDoorExt" class="w-full px-2.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
                     <option value="steel_security">Steel security door</option>
                     <option value="aluminium">Aluminium framed door</option>
@@ -764,6 +768,10 @@
                     <option value="1800x2200">1800 × 2200 mm (OT / double hospital)</option>
                     <option value="2100x2200">2100 × 2200 mm (ICU double)</option>
                   </select>
+                  <div class="flex gap-1 mt-1">
+                    <input id="doorIntCustomW" type="number" placeholder="W mm" class="w-1/2 px-2 py-1 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs" title="Custom internal door width mm">
+                    <input id="doorIntCustomH" type="number" placeholder="H mm" class="w-1/2 px-2 py-1 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs" title="Custom internal door height mm">
+                  </div>
                   <select id="specDoorInt" class="w-full px-2.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
                     <option value="flush_mdf">Flush MDF / HDF</option>
                     <option value="flush_solid">Solid core flush door</option>
@@ -797,6 +805,10 @@
                     <option value="3000x1500">3000 × 1500 mm (strip)</option>
                     <option value="3000x2100">3000 × 2100 mm (large)</option>
                   </select>
+                  <div class="flex gap-1 mt-1">
+                    <input id="winCustomW" type="number" placeholder="W mm" class="w-1/2 px-2 py-1 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs" title="Custom window width mm">
+                    <input id="winCustomH" type="number" placeholder="H mm" class="w-1/2 px-2 py-1 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs" title="Custom window height mm">
+                  </div>
                   <select id="specWindow" class="w-full px-2.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
                     <option value="alum_single">Aluminium + single glazing</option>
                     <option value="alum_double">Aluminium + double glazing</option>
@@ -808,7 +820,11 @@
                 <div>
                   <label class="block text-xs text-gray-500 mb-0.5">Roof covering</label>
                   <select id="specRoof" class="w-full px-2.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                    <option value="cgi">Corrugated GI sheet (CGI)</option>
+                    <option value="cgi_28">CGI / EGA sheet 28 gauge</option>
+                    <option value="cgi_30">CGI / EGA sheet 30 gauge</option>
+                    <option value="cgi_32" selected>CGI / EGA sheet 32 gauge</option>
+                    <option value="cgi_35">CGI / EGA sheet 35 gauge (light)</option>
+                    <option value="ega_color">EGA colour-coated sheet</option>
                     <option value="colorbond">Color-coated / Zincalume sheet</option>
                     <option value="concrete_tile">Concrete roof tile</option>
                     <option value="clay_tile">Clay tile</option>
@@ -1034,6 +1050,90 @@
 
               
               <!-- ===== SLAB PANELS (separate from columns/beams) ===== -->
+              <div 
+              <details class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
+                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100">
+                  <span class="text-blue-600 text-xs">▼</span> Roof truss &amp; purlins (optional)
+                </summary>
+                <div class="px-3 pb-3 text-xs space-y-2">
+                  <p class="text-gray-500">Choose truss system; quantities auto-link when you Generate BOQ (roof area × factors). Collapse when not needed.</p>
+                  <div class="grid sm:grid-cols-3 gap-2">
+                    <div>
+                      <label class="text-gray-500">Truss type</label>
+                      <select id="specTruss" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                        <option value="none">None / RC deck</option>
+                        <option value="timber">Timber truss</option>
+                        <option value="steel_light">Steel light truss (short span)</option>
+                        <option value="steel_heavy" selected>Steel truss (medium/long span)</option>
+                        <option value="space_frame">Space frame / lattice</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Typical span (m)</label>
+                      <input id="trussSpan" type="number" step="0.5" value="8" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Purlin type</label>
+                      <select id="specPurlin" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                        <option value="timber">Timber purlin</option>
+                        <option value="steel" selected>Steel purlin (Z/C)</option>
+                        <option value="none">None</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid sm:grid-cols-3 gap-2">
+                    <div><label class="text-gray-500">Truss structure qty (m² plan)</label><input id="to_truss" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Purlins (m run)</label><input id="to_purlin" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Plates / bolts (kg)</label><input id="to_truss_fixings" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                  </div>
+                </div>
+              </details>
+              <details class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
+                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100">
+                  <span class="text-blue-600 text-xs">▼</span> Steel structure — RHS / SHS / CHS / angles (optional)
+                </summary>
+                <div class="px-3 pb-3 text-xs space-y-2">
+                  <p class="text-gray-500">Enter fabricated weight (kg) or run length × unit weight. Use for portal frames, columns, beams, braces. Collapsed by default.</p>
+                  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <div>
+                      <label class="text-gray-500">Section type</label>
+                      <select id="specSteelSection" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                        <option value="rhs">RHS (rectangular)</option>
+                        <option value="shs">SHS (square)</option>
+                        <option value="chs">CHS (circular / pipe)</option>
+                        <option value="angle">Angle L</option>
+                        <option value="ibeam">I-beam / UB</option>
+                        <option value="channel">Channel C/U</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Size (e.g. 150×100×5 or Ø114×5)</label>
+                      <input id="steelSize" type="text" placeholder="150x100x5" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Unit weight (kg/m)</label>
+                      <input id="steelKgPerM" type="number" step="0.1" value="12" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Total length (m)</label>
+                      <input id="steelLenM" type="number" step="0.1" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                  </div>
+                  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <div><label class="text-gray-500">RHS total (kg)</label><input id="to_steel_rhs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">SHS total (kg)</label><input id="to_steel_shs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">CHS / pipe total (kg)</label><input id="to_steel_chs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Angles total (kg)</label><input id="to_steel_angle" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">I-beam / UB (kg)</label><input id="to_steel_ibeam" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Channel (kg)</label><input id="to_steel_channel" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Plates (kg)</label><input id="to_steel_plate" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Bolts (kg)</label><input id="to_steel_bolt" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                  </div>
+                  <button type="button" onclick="addSteelFromSize()" class="px-3 py-1.5 bg-slate-700 text-white rounded-lg text-xs">Add length × kg/m into selected type</button>
+                </div>
+              </details>
+
+
               <div id="slabPanelsSection" class="mt-4 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20">
                 <h4 class="font-semibold text-sm text-emerald-900 dark:text-emerald-200 mb-1">Slab panels &amp; slab rebar</h4>
                 <p class="text-[11px] text-slate-600 dark:text-slate-300 mb-2">Separate from columns/beams. Add each panel with <strong>floor level</strong>, short &amp; long sides. App suggests +ve / −ve / distribution bars. Totals join the main rebar total.</p>
@@ -1056,6 +1156,10 @@
                   <div>
                     <label class="block text-[10px] text-gray-500 mb-0.5">Panel name</label>
                     <input id="spName" type="text" placeholder="e.g. S1 / Living" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-gray-500 mb-0.5">Nos (same panels)</label>
+                    <input id="spNos" type="number" min="1" step="1" value="1" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-slate-900" title="Number of identical panels on this floor" />
                   </div>
                   <div>
                     <label class="block text-[10px] text-gray-500 mb-0.5">Shape</label>
@@ -1106,8 +1210,11 @@
                 </div>
                 <div id="slabPlanSvg" class="mb-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-x-auto min-h-[80px] text-center text-xs text-gray-400">Add panels to see plan</div>
                 <div id="slabPanelsList" class="mb-2 space-y-1 text-xs"></div>
-                <p class="text-[10px] font-medium text-slate-600 dark:text-slate-300 mb-1">Slab rebar rows (editable)</p>
-                <div class="overflow-x-auto">
+                <details class="section-collapse mt-1">
+                <summary class="cursor-pointer list-none text-sm font-medium text-slate-700 dark:text-slate-200 py-1">
+                  <span class="text-blue-600 text-xs">▼</span> Slab rebar rows (editable) — click to expand/collapse
+                </summary>
+                <div class="overflow-x-auto mt-1">
                   <table class="min-w-full text-xs">
                     <thead class="bg-slate-100 dark:bg-slate-800">
                       <tr>
@@ -1126,6 +1233,7 @@
                     <tbody id="slabRebarBody"></tbody>
                   </table>
                 </div>
+                </details>
                 <p class="text-[10px] text-slate-500 mt-1">Slab subtotal: <strong id="slabRebarKg">0</strong> kg — included in total scheduled rebar above.</p>
               </div>
 
@@ -2451,6 +2559,16 @@
       stone_masonry:{unit:'m³',rate:15000,section:'Substructure Masonry',desc:'Stone / trench foundation masonry (or rubble work) in cement mortar'},
       formwork:{unit:'m²',rate:2800,section:'Superstructure',desc:'Formwork to concrete surfaces including striking; measured to contact area'},
       rebar:{unit:'tonne',rate:255000,section:'Superstructure',desc:'High-yield reinforcement bars including cutting, bending, binding wire and fixing in position'},
+      steel_rhs:{unit:'kg',rate:185,section:'Steel structure',desc:'Rectangular hollow section (RHS) steel including cutting, welding and fixing'},
+      steel_shs:{unit:'kg',rate:185,section:'Steel structure',desc:'Square hollow section (SHS) steel including cutting, welding and fixing'},
+      steel_chs:{unit:'kg',rate:190,section:'Steel structure',desc:'Circular hollow section (CHS / pipe) steel including cutting, welding and fixing'},
+      steel_angle:{unit:'kg',rate:175,section:'Steel structure',desc:'Equal / unequal angle steel including cutting, welding and fixing'},
+      steel_ibeam:{unit:'kg',rate:195,section:'Steel structure',desc:'I-beam / UB / UC steel sections including connections'},
+      steel_channel:{unit:'kg',rate:180,section:'Steel structure',desc:'Channel (C / U) steel sections including connections'},
+      steel_plate:{unit:'kg',rate:170,section:'Steel structure',desc:'Steel plates for base plates, gussets and connections'},
+      steel_bolt:{unit:'kg',rate:200,section:'Steel structure',desc:'High-strength bolts, nuts and washers for steel connections'},
+      steel_weld:{unit:'m',rate:450,section:'Steel structure',desc:'Fillet / butt welding of structural steel (labour + consumables)'},
+      steel_paint:{unit:'m²',rate:380,section:'Steel structure',desc:'Surface preparation and protective paint to structural steel'},
       plaster_int:{unit:'m²',rate:580,section:'Finishes',desc:'Internal cement-sand plaster to walls, two coats'},
       plaster_ext:{unit:'m²',rate:680,section:'Finishes',desc:'External cement rendering / plaster to walls, two coat'},
       flooring:{unit:'m²',rate:7500,section:'Finishes',desc:'Floor finish including preparation, bedding and jointing'},
@@ -2489,7 +2607,18 @@
       sprinkler:{unit:'m²',rate:1450,section:'Fire Protection',desc:'Sprinkler system (where applicable)'},
       extinguisher:{unit:'nr',rate:5500,section:'Fire Protection',desc:'Portable fire extinguishers'},
       // Roof & External
-      roof:{unit:'m²',rate:3200,section:'Roof',desc:'Roof covering complete including ridges, flashings and accessories'},
+      roof:{unit:'m²',rate:1850,section:'Roofing',desc:'CGI / EGA roof covering complete including ridges, flashings and accessories'},
+      roof_cgi_28:{unit:'m²',rate:2200,section:'Roofing',desc:'CGI / EGA 28 gauge roof covering complete including ridges and flashings'},
+      roof_cgi_30:{unit:'m²',rate:2000,section:'Roofing',desc:'CGI / EGA 30 gauge roof covering complete including ridges and flashings'},
+      roof_cgi_32:{unit:'m²',rate:1850,section:'Roofing',desc:'CGI / EGA 32 gauge roof covering complete including ridges and flashings'},
+      roof_cgi_35:{unit:'m²',rate:1600,section:'Roofing',desc:'CGI / EGA 35 gauge (light) roof covering complete'},
+      roof_ega_color:{unit:'m²',rate:2400,section:'Roofing',desc:'EGA colour-coated roof sheet complete including accessories'},
+      truss_timber:{unit:'m²',rate:2800,section:'Roofing',desc:'Timber roof truss structure measured to plan area (members, joints, plates)'},
+      truss_steel:{unit:'m²',rate:4200,section:'Roofing',desc:'Steel roof truss structure measured to plan area (chords, webs, gussets, bolts)'},
+      purlin_steel:{unit:'m',rate:850,section:'Roofing',desc:'Steel purlins including cleats and fixings'},
+      purlin_timber:{unit:'m',rate:620,section:'Roofing',desc:'Timber purlins including fixings'},
+      truss_bolt:{unit:'kg',rate:180,section:'Roofing',desc:'Truss bolts, nuts and washers'},
+      truss_plate:{unit:'kg',rate:220,section:'Roofing',desc:'Truss gusset / connection plates'},
       external:{unit:'m²',rate:2200,section:'External',desc:'External concrete paving / walkways'},
       boundary:{unit:'m',rate:4500,section:'External',desc:'Boundary wall complete with columns and coping'},
       // Special
@@ -2668,6 +2797,7 @@
     const DEFAULT_RESOURCES = { // Indicative Addis market Nov 28, 2026 (cement ~1,150–1,280/bag; rebar ~220 ETB/kg; labour & plant rental) — edit on Rates tab
       // Materials (ETB)
       cement_opc: { name: 'Cement OPC 42.5 (50kg)', unit: 'bag', price: 1280, cat: 'material' },
+      cement_opc_52: { name: 'Cement OPC 52.5 (50kg)', unit: 'bag', price: 1380, cat: 'material' },
       cement_ppc: { name: 'Cement PPC (50kg)', unit: 'bag', price: 1150, cat: 'material' },
       cement_bag: { name: 'Cement general (50kg bag)', unit: 'bag', price: 1200, cat: 'material' },
       cement_src: { name: 'Cement SRC (sulphate resistant)', unit: 'bag', price: 1350, cat: 'material' },
@@ -2710,6 +2840,26 @@
       pt_duct_m: { name: 'PT duct / sheathing', unit: 'm', price: 120, cat: 'material' },
       pt_anchor_set: { name: 'PT anchorage set (live/dead)', unit: 'nr', price: 4800, cat: 'material' },
       pt_grout_kg: { name: 'PT grout (cementitious)', unit: 'kg', price: 35, cat: 'material' },
+      rhs_100x50_3: { name: 'RHS 100×50×3 mm', unit: 'kg', price: 165, cat: 'material' },
+      rhs_100x50_4: { name: 'RHS 100×50×4 mm', unit: 'kg', price: 168, cat: 'material' },
+      rhs_150x100_4: { name: 'RHS 150×100×4 mm', unit: 'kg', price: 170, cat: 'material' },
+      rhs_150x100_5: { name: 'RHS 150×100×5 mm', unit: 'kg', price: 172, cat: 'material' },
+      rhs_200x100_5: { name: 'RHS 200×100×5 mm', unit: 'kg', price: 175, cat: 'material' },
+      rhs_200x100_6: { name: 'RHS 200×100×6 mm', unit: 'kg', price: 178, cat: 'material' },
+      shs_50x50_3: { name: 'SHS 50×50×3 mm', unit: 'kg', price: 165, cat: 'material' },
+      shs_75x75_3: { name: 'SHS 75×75×3 mm', unit: 'kg', price: 166, cat: 'material' },
+      shs_100x100_4: { name: 'SHS 100×100×4 mm', unit: 'kg', price: 170, cat: 'material' },
+      shs_150x150_5: { name: 'SHS 150×150×5 mm', unit: 'kg', price: 175, cat: 'material' },
+      chs_48_3: { name: 'CHS Ø48.3×3.2 mm', unit: 'kg', price: 168, cat: 'material' },
+      chs_60_3: { name: 'CHS Ø60.3×3.6 mm', unit: 'kg', price: 170, cat: 'material' },
+      chs_76_4: { name: 'CHS Ø76.1×4 mm', unit: 'kg', price: 172, cat: 'material' },
+      chs_114_5: { name: 'CHS Ø114.3×5 mm', unit: 'kg', price: 175, cat: 'material' },
+      chs_168_6: { name: 'CHS Ø168.3×6.3 mm', unit: 'kg', price: 180, cat: 'material' },
+      angle_50x50_5: { name: 'Angle 50×50×5 mm', unit: 'kg', price: 160, cat: 'material' },
+      angle_75x75_6: { name: 'Angle 75×75×6 mm', unit: 'kg', price: 162, cat: 'material' },
+      angle_100x100_8: { name: 'Angle 100×100×8 mm', unit: 'kg', price: 165, cat: 'material' },
+      ibeam_ipe200: { name: 'IPE 200 beam', unit: 'kg', price: 175, cat: 'material' },
+      ibeam_ipe300: { name: 'IPE 300 beam', unit: 'kg', price: 178, cat: 'material' },
       binding_wire_kg: { name: 'Binding wire', unit: 'kg', price: 250, cat: 'material' },
       hcb_20: { name: 'HCB 20cm block', unit: 'nr', price: 120, cat: 'material' },
       mortar_cement_bag: { name: 'Cement for mortar (50kg)', unit: 'bag', price: 950, cat: 'material' },
@@ -2958,7 +3108,12 @@
       curtain: { mult:2.2, text:'Curtain wall / structural glazing system complete; measured m² visible face.' }
     };
     const SPEC_ROOF = {
-      cgi: { mult:1.0, text:'Corrugated galvanised iron (CGI) roof sheeting on purlins including fixings and ridges; measured m² covered area.' },
+      cgi: { mult:1.0, text:'CGI / EGA roof sheeting on purlins including fixings and ridges; measured m² covered area.' },
+      cgi_28: { mult:1.18, rateKey:'roof_cgi_28', text:'CGI / EGA 28 gauge roof sheeting complete with ridges and flashings; measured m².' },
+      cgi_30: { mult:1.08, rateKey:'roof_cgi_30', text:'CGI / EGA 30 gauge roof sheeting complete with ridges and flashings; measured m².' },
+      cgi_32: { mult:1.0, rateKey:'roof_cgi_32', text:'CGI / EGA 32 gauge roof sheeting complete with ridges and flashings; measured m².' },
+      cgi_35: { mult:0.88, rateKey:'roof_cgi_35', text:'CGI / EGA 35 gauge (light) roof sheeting complete; measured m².' },
+      ega_color: { mult:1.25, rateKey:'roof_ega_color', text:'EGA colour-coated roof sheeting complete with accessories; measured m².' },
       colorbond: { mult:1.35, text:'Color-coated / Zincalume profiled roof sheeting complete with flashings; measured m².' },
       concrete_tile: { mult:1.25, text:'Concrete roof tiles on battens including ridges and hips; measured m².' },
       clay_tile: { mult:1.5, text:'Clay roof tiles on battens including ridges; measured m².' },
@@ -3039,6 +3194,23 @@
     }
 
 
+    
+    function addSteelFromSize() {
+      const t = document.getElementById('specSteelSection')?.value || 'rhs';
+      const kgm = parseFloat(document.getElementById('steelKgPerM')?.value) || 0;
+      const len = parseFloat(document.getElementById('steelLenM')?.value) || 0;
+      const add = Math.round(kgm * len * 10) / 10;
+      if (!(add > 0)) {
+        if (typeof showToast === 'function') showToast('Enter unit weight (kg/m) and total length (m)');
+        return;
+      }
+      const map = { rhs:'to_steel_rhs', shs:'to_steel_shs', chs:'to_steel_chs', angle:'to_steel_angle', ibeam:'to_steel_ibeam', channel:'to_steel_channel' };
+      const id = map[t] || 'to_steel_rhs';
+      const el = document.getElementById(id);
+      if (el) el.value = Math.round((parseFloat(el.value) || 0) + add);
+      if (typeof showToast === 'function') showToast('Added ' + add + ' kg to ' + t.toUpperCase() + (document.getElementById('steelSize')?.value ? ' (' + document.getElementById('steelSize').value + ')' : ''));
+    }
+
     function addSlabPanel() {
       const floor = document.getElementById('spFloor')?.value || 'GF';
       let name = (document.getElementById('spName')?.value || '').trim();
@@ -3051,6 +3223,7 @@
       const openL = parseFloat(document.getElementById('spOpenL')?.value) || 0;
       const openW = parseFloat(document.getElementById('spOpenW')?.value) || 0;
       if (!name) name = 'P' + (slabPanels.length + 1);
+      const nos = Math.max(1, parseInt(document.getElementById('spNos')?.value, 10) || 1);
       if (shape === 'circle') { longS = shortS; }
       if (shape === 'square') { longS = shortS; }
       const L = Math.max(shortS, longS);
@@ -3074,6 +3247,7 @@
         area: Math.round(area * 100) / 100,
         thk: thk,
         support, openL, openW,
+        nos: nos,
         oneway,
         active: true
       };
@@ -3125,7 +3299,7 @@
             const ratio = p.short > 0 ? (p.long / p.short).toFixed(2) : '—';
             const act = p.active ? 'ring-2 ring-emerald-500' : '';
             return `<div class="flex flex-wrap items-center gap-2 p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 ${act}">
-              <button type="button" onclick="setActiveSlabPanel('${p.id}')" class="font-medium text-emerald-700 dark:text-emerald-300">${p.floor} · ${p.name}</button>
+              <button type="button" onclick="setActiveSlabPanel('${p.id}')" class="font-medium text-emerald-700 dark:text-emerald-300">${p.floor} · ${p.name}${p.nos>1?' ×'+p.nos:''}</button>
               <span class="text-slate-500">${p.shape||'rect'} · ${p.short}×${p.long} m · ${p.thk||150} mm · area ~${p.area!=null?p.area:(p.short*p.long).toFixed(1)} m² · ${p.oneway ? 'one-way' : 'two-way'} · ${p.support}</span>
               ${(p.openL > 0 && p.openW > 0) ? `<span class="text-amber-600">opening ${p.openL}×${p.openW}</span>` : ''}
               <button type="button" onclick="removeSlabPanel('${p.id}')" class="text-red-500 font-bold ml-auto">✕</button>
@@ -3236,7 +3410,7 @@
           nos: 1,
           size: (p.thk || 150) + ' mm thk',
           len: span,
-          panelW: Math.round(panelW * scale * 100) / 100,
+          panelW: Math.round(panelW * scale * (p.nos || 1) * 100) / 100,
           barLen: Math.round(barLen * 100) / 100,
           mainBars: 0,
           mainDia: dia,
@@ -3246,6 +3420,23 @@
         });
       };
 
+      // Ground floor on grade (no basement): no suspended +ve/-ve midspan mesh like upper floors — light mesh / distribution only over hardcore
+      const isGFonGrade = (p.floor === 'GF' || p.floor === 'Ground floor (GF)') && p.support !== 'cantilever';
+      // Heuristic: if project has no basement floors selected, treat GF as on grade
+      let hasBasement = false;
+      try {
+        const bf = parseInt(document.getElementById('projBasements')?.value, 10) || 0;
+        hasBasement = bf > 0;
+      } catch(e) {}
+      if (isGFonGrade && !hasBasement) {
+        // Slab on grade: distribution mesh + edge thickening bars; no full suspended -ve pattern
+        push(p.floor + ' ' + p.name + ' mesh (on grade)', L, B, B, 8, 200, 'S-300');
+        push(p.floor + ' ' + p.name + ' edge / joint bars', L, B, Math.max(1, B * 0.15), 10, 150, 'S-300');
+        renderRebarSchedule();
+        renderSlabRebarTable();
+        if (typeof showToast === 'function') showToast(p.floor + ' · ' + p.name + ' treated as slab on grade (hardcore + lean) — light mesh suggested');
+        return;
+      }
       if (p.support === 'cantilever') {
         // top steel along cantilever = short direction typically
         push(p.floor + ' ' + p.name + ' cantilever top', L, B, B + 0.5, 12, 150, 'S-400');
@@ -3682,7 +3873,7 @@
         const lenTitle = isSlab ? 'Slab: span in metres' : (r.type==='raft' ? 'Area m²' : 'Length of member in metres');
         const nHint = isSlab && r._nBarsEst ? ` <span class="text-[9px] text-gray-400" title="Number of bars ≈ width ÷ spacing">≈${r._nBarsEst} bars</span>` : '';
         return `<tr class="border-b border-slate-100 dark:border-gray-800">
-          <td class="px-1 py-1"><span class="font-medium text-slate-800 dark:text-slate-100">${r.label||r.type}</span>${nHint} <button type="button" onclick="removeRebarRow('${r.id}')" class="text-red-500 dark:text-red-400 ml-1 font-bold" title="Remove this row">✕</button></td>
+          <td class="px-1 py-1"><input type="text" data-rid="${r.id}" data-f="label" value="${r.label||r.type}" class="w-28 sm:w-36 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-xs font-medium" title="Rename e.g. 1F-C1, GF-B2"><button type="button" onclick="removeRebarRow('${r.id}')" class="text-red-500 dark:text-red-400 ml-0.5 font-bold" title="Remove">✕</button></td>
           <td class="px-1 py-1"><input type="number" step="0.1" data-rid="${r.id}" data-f="${nosField}" value="${nosVal}" class="w-14 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs text-right" title="${isSlab?'Panel / strip width (m)':'Number of members'}"></td>
           <td class="px-1 py-1"><input type="text" data-rid="${r.id}" data-f="size" value="${r.size||''}" class="w-24 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs"></td>
           <td class="px-1 py-1"><input type="number" step="0.1" data-rid="${r.id}" data-f="len" value="${r.len}" class="w-16 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs text-right" title="${lenTitle}"></td>
@@ -5826,7 +6017,7 @@
       };
       const waste = 1 + (parseFloat(document.getElementById('markupWaste').value)||0)/100;
       const map = [
-        ['to_excavation','excavation_ne_1500'],['to_excavation_ne_3000','excavation_ne_3000'],['to_excavation_over_3000','excavation_over_3000'],['to_cart_away','cart_away'],['to_trench_excavation','excavation_trench'],['to_trench_excavation_ne_3000','excavation_trench_ne_3000'],['to_found_concrete','found_concrete'],['to_lean_concrete','lean_concrete'],['to_found_masonry','masonry'],['to_backfill','backfill'],['to_hardcore','hardcore'],['to_dpc','dpc'],
+        ['to_excavation','excavation_ne_1500'],['to_excavation_ne_3000','excavation_ne_3000'],['to_excavation_over_3000','excavation_over_3000'],['to_cart_away','cart_away'],['to_truss','truss_steel'],['to_purlin','purlin_steel'],['to_truss_fixings','truss_bolt'],['to_steel_rhs','steel_rhs'],['to_steel_shs','steel_shs'],['to_steel_chs','steel_chs'],['to_steel_angle','steel_angle'],['to_steel_ibeam','steel_ibeam'],['to_steel_channel','steel_channel'],['to_steel_plate','steel_plate'],['to_steel_bolt','steel_bolt'],['to_trench_excavation','excavation_trench'],['to_trench_excavation_ne_3000','excavation_trench_ne_3000'],['to_found_concrete','found_concrete'],['to_lean_concrete','lean_concrete'],['to_found_masonry','masonry'],['to_backfill','backfill'],['to_hardcore','hardcore'],['to_dpc','dpc'],
         ['to_columns','columns'],['to_beams','beams'],['to_slabs','slabs'],['to_slabs_pt','slabs_pt'],['to_pt_tendon','pt_tendon'],['to_pt_anchor','pt_anchor'],['to_pt_grout','pt_grout'],['to_blockwork','blockwork'],['to_brickwork','brickwork'],['to_stone_masonry','stone_masonry'],['to_formwork','formwork'],['to_rebar','rebar'],
         ['to_plaster_int','plaster_int'],['to_plaster_ext','plaster_ext'],['to_flooring','flooring'],['to_ceiling','ceiling'],['to_paint_int','paint_int'],['to_paint_ext','paint_ext'],
         ['to_doors_ext','doors_ext'],['to_doors_int','doors_int'],['to_windows','windows'],
@@ -6461,15 +6652,25 @@
           set('to_rebar', 0);
         }
       } else if (fnd === 'mat') {
-        set('to_excavation', Math.round(gfa*0.28));
+        const exc = Math.round(gfa*0.28);
+        set('to_excavation', Math.round(exc*0.55)); // n.e. 1.5m
+        set('to_excavation_ne_3000', Math.round(exc*0.35));
+        set('to_excavation_over_3000', Math.round(exc*0.10));
         set('to_found_concrete', Math.round(gfa*0.22));
         set('to_found_masonry', 0);
+        set('to_backfill', Math.round(exc*0.55));
+        set('to_cart_away', Math.round(exc*0.45));
         set('to_hardcore', Math.round(gfa*0.10));
         set('to_dpc', Math.round(gfa*0.25));
       } else if (fnd === 'pile') {
-        set('to_excavation', Math.round(gfa*0.12));
+        const exc = Math.round(gfa*0.12);
+        set('to_excavation', Math.round(exc*0.5));
+        set('to_excavation_ne_3000', Math.round(exc*0.35));
+        set('to_excavation_over_3000', Math.round(exc*0.15));
         set('to_found_concrete', Math.round(gfa*0.10)); // pile caps / ground beams
         set('to_found_masonry', 0);
+        set('to_backfill', Math.round(exc*0.5));
+        set('to_cart_away', Math.round(exc*0.5));
         set('to_hardcore', Math.round(gfa*0.08));
         set('to_dpc', Math.round(gfa*0.22));
       } else if (fnd === 'basement') {
@@ -6479,15 +6680,35 @@
         set('to_hardcore', Math.round(gfa*0.08));
         set('to_dpc', Math.round(gfa*0.40));
       } else {
-        // strip / isolated RC footings
-        set('to_excavation', Math.round(gfa*0.35));
+        // strip / isolated RC footings — deeper pads on larger GFA push volume into deeper excavation bands
+        const exc = Math.round(gfa*0.35);
+        let r15 = 0.70, r30 = 0.25, rOv = 0.05;
+        if (gfa > 800 || (parseInt(document.getElementById('projFloors')?.value,10)||0) >= 3) {
+          r15 = 0.50; r30 = 0.35; rOv = 0.15; // larger/taller → deeper pits
+        }
+        if (gfa > 2000 || (parseInt(document.getElementById('projFloors')?.value,10)||0) >= 5) {
+          r15 = 0.35; r30 = 0.40; rOv = 0.25;
+        }
+        set('to_excavation', Math.round(exc*r15));
+        set('to_excavation_ne_3000', Math.round(exc*r30));
+        set('to_excavation_over_3000', Math.round(exc*rOv));
         set('to_found_concrete', Math.round(gfa*0.12));
         set('to_found_masonry', Math.round(gfa*0.03));
+        set('to_backfill', Math.round(exc * 0.60)); // around footings, straps, under hardcore
+        set('to_cart_away', Math.round(exc * 0.40));
         set('to_hardcore', Math.round(gfa*0.15));
         set('to_dpc', Math.round(gfa*0.28));
       }
       set('to_columns', Math.round(gfa*0.07));
       set('to_beams', Math.round(gfa*0.09));
+      // Roof truss/purlins default when user selected a truss type
+      const tr = document.getElementById('specTruss')?.value || 'none';
+      if (tr && tr !== 'none') {
+        const roofA = Math.round(gfa * (1 / Math.max(1, getAboveGround())) * 1.05);
+        set('to_truss', roofA);
+        set('to_purlin', Math.round(roofA * 1.8));
+        set('to_truss_fixings', Math.round(roofA * 0.8));
+      }
       const slabMm = parseFloat(document.getElementById('projSlabThick')?.value) || 150;
       const slabFactor = slabMm / 150; // baseline 150mm
       set('to_slabs', Math.round(gfa*0.22*slabFactor));
@@ -6807,7 +7028,7 @@
           let htmlB = names.map(n => `<div class="flex justify-between py-1.5 border-b border-gray-100 dark:border-gray-800"><span>${n}</span><span class="font-medium">${formatETB(map[n])}</span></div>`).join('');
           // Shared / unassigned should not appear — items are tagged per building on Generate
           if (untagged > 0.5) {
-            htmlB += `<div class="flex justify-between py-1.5 border-b border-amber-100 dark:border-amber-900"><span class="text-amber-700 dark:text-amber-300">Unassigned (re-generate BOQ to fix)</span><span class="font-medium">${formatETB(untagged)}</span></div>`;
+            htmlB += `<div class="flex justify-between py-1.5 border-b border-amber-100 dark:border-amber-900"><span class="text-amber-700 dark:text-amber-300">Other / prelim (check building tags)</span><span class="font-medium">${formatETB(untagged)}</span></div>`;
           }
           if (!htmlB) htmlB = '<p class="text-xs text-gray-400">Generate BOQ to see building split.</p>';
           bBox.innerHTML = htmlB;
