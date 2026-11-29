@@ -4862,10 +4862,12 @@
 
     function forceSetupCardsCollapsed() {
       document.querySelectorAll('details.setup-card').forEach(d => { d.open = false; });
-      // Optional blocks: truss, steel, slab panels, helpers — always start closed
       document.querySelectorAll('details.section-collapse').forEach(d => { d.open = false; });
+      document.querySelectorAll('details.tab-content').forEach(d => { d.open = false; });
       const slab = document.getElementById('slabPanelsSection');
       if (slab) slab.open = false;
+      // Nested project-info / buildings cards inside setup
+      document.querySelectorAll('#tab-setup details').forEach(d => { d.open = false; });
     }
     document.addEventListener('DOMContentLoaded', forceSetupCardsCollapsed);
     window.addEventListener('load', forceSetupCardsCollapsed);
@@ -5620,8 +5622,14 @@
         if (typeof recalcAll === 'function') recalcAll();
         if (typeof updateSummary === 'function') updateSummary();
 
-        document.querySelector('[data-tab="setup"]')?.click();
-        if (typeof showToast === 'function') showToast('New project — all quantities and panels cleared');
+        // Keep main sections collapsed (do not open Project Setup)
+        document.querySelectorAll('details.tab-content, details.section-collapse, details.setup-card').forEach(d => {
+          d.open = false;
+        });
+        const slab = document.getElementById('slabPanelsSection');
+        if (slab) slab.open = false;
+        if (typeof forceSetupCardsCollapsed === 'function') forceSetupCardsCollapsed();
+        if (typeof showToast === 'function') showToast('New project — cleared. Open a section when ready.');
       } catch (err) {
         console.error(err);
         alert('Could not fully reset: ' + (err.message || err));
