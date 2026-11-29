@@ -1116,7 +1116,7 @@
                     </div>
                     <div>
                       <label class="text-gray-500" id="steelThkLabel">Thickness t (mm)</label>
-                      <input id="steelThk" type="number" step="0.5" min="1" value="5" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                      <input id="steelThk" type="number" step="0.1" min="0.3" value="5" title="Wall thickness mm — allows 0.3–0.9 for light sheet" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
                     </div>
                     <div>
                       <label class="text-gray-500">Length of this member (m)</label>
@@ -3231,7 +3231,7 @@
       a = Math.max(0, Number(a) || 0);
       b = Math.max(0, Number(b) || 0);
       t = Math.max(0, Number(t) || 0);
-      if (t <= 0) return 0;
+      if (t < 0.25) return 0; // min practical ~0.3 mm light sheet
       let areaMm2 = 0; // mm²
       if (type === 'rhs') {
         // rectangular hollow: outer a×b, thickness t
