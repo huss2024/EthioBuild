@@ -5425,15 +5425,66 @@
     }
 
     function startNewProject() {
-      if (confirm('Start a new project?\n\nYour current work will stay if you already saved it.\nA different project name will need payment only when you Save or Export.')) {
-        document.getElementById('projName').value = '';
-        document.getElementById('projClient').value = '';
-        document.getElementById('currentProjectLabel').textContent = 'New Project';
+      if (!confirm('Start a new project?\n\nClears takeoff, BOQ, rebar schedule, slab panels, steel, buildings list, and setup values on this screen.\n\nSaved projects on this device are not deleted. A different project name needs payment only when you Save or Export.')) return;
+      try {
         currentProjectName = '';
+        if (document.getElementById('currentProjectLabel')) document.getElementById('currentProjectLabel').textContent = 'New Project';
+
+        // Core arrays
         boqItems = [];
-        renderBOQ();
-        recalcAll();
+        if (typeof rebarSchedule !== 'undefined') rebarSchedule = [];
+        if (typeof slabPanels !== 'undefined') slabPanels = [];
+        if (typeof activeSlabPanelId !== 'undefined') activeSlabPanelId = null;
+        if (typeof projectBuildings !== 'undefined') {
+          projectBuildings = [{ id: 'b1', name: 'Main building', type: 'residential_villa', active: true }];
+        }
+        if (typeof lastBoqSnapshot !== 'undefined') lastBoqSnapshot = null;
+        if (typeof lastBoqGenerateStack !== 'undefined') lastBoqGenerateStack = [];
+
+        // Setup text fields
+        const clearIds = ['projName','projClient','projLocation','projNotes'];
+        clearIds.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+
+        // Numeric defaults
+        const numDefaults = {
+          projGFA: 450, projFloors: 2, projBasements: 0, projBasement: 0,
+          projStoreyHeight: 3.0, projSlabThick: 150, projSpan: 5
+        };
+        Object.keys(numDefaults).forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = numDefaults[id];
+        });
+
+        // All takeoff / quantity inputs → 0
+        document.querySelectorAll('input[id^="to_"]').forEach(el => {
+          if (el.type === 'number' || el.type === 'text') el.value = 0;
+        });
+        // Slab panel form defaults
+        ['spName','spOpenL','spOpenW'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const spNos = document.getElementById('spNos'); if (spNos) spNos.value = 1;
+        const spShort = document.getElementById('spShort'); if (spShort) spShort.value = 4;
+        const spLong = document.getElementById('spLong'); if (spLong) spLong.value = 6;
+        const spThk = document.getElementById('spThk'); if (spThk) spThk.value = 150;
+        const spFloor = document.getElementById('spFloor'); if (spFloor) spFloor.value = 'GF';
+        const steelLen = document.getElementById('steelLenM'); if (steelLen) steelLen.value = 0;
+        ['to_truss','to_purlin','to_truss_fixings','to_steel_rhs','to_steel_shs','to_steel_chs','to_steel_angle','to_steel_ibeam','to_steel_channel','to_steel_plate','to_steel_bolt'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.value = 0;
+        });
+
+        // Re-render UI
+        if (typeof renderRebarSchedule === 'function') renderRebarSchedule();
+        if (typeof renderSlabPanelsUI === 'function') renderSlabPanelsUI();
+        if (typeof renderSlabRebarTable === 'function') renderSlabRebarTable();
+        if (typeof renderBuildingsList === 'function') renderBuildingsList();
+        if (typeof renderBOQ === 'function') renderBOQ();
+        if (typeof recalcAll === 'function') recalcAll();
+        if (typeof updateSummary === 'function') updateSummary();
+
         document.querySelector('[data-tab="setup"]')?.click();
+        if (typeof showToast === 'function') showToast('New project — all quantities and panels cleared');
+      } catch (err) {
+        console.error(err);
+        alert('Could not fully reset: ' + (err.message || err));
       }
     }
 
