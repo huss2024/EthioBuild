@@ -1051,12 +1051,14 @@
               
               <!-- ===== SLAB PANELS (separate from columns/beams) ===== -->
               <div 
-              <details class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
-                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100">
-                  <span class="text-blue-600 text-xs">▼</span> Roof truss &amp; purlins (optional)
+              
+              <!-- ROOF TRUSS — independent collapsible -->
+              <details id="trussSection" class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
+                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100 select-none" onclick="event.stopPropagation();">
+                  <span class="text-blue-600 text-xs collapse-arrow">▼</span> Roof truss &amp; purlins <span class="font-normal text-xs text-gray-500">(optional)</span>
                 </summary>
-                <div class="px-3 pb-3 text-xs space-y-2">
-                  <p class="text-gray-500">Optional. Pick truss type; enter qty or use Auto-fill. Leave closed if RC deck / no truss.</p>
+                <div class="px-3 pb-3 text-xs space-y-2 border-t border-slate-100 dark:border-slate-800">
+                  <p class="text-gray-500 pt-2">Only for timber/steel truss roofs. Skip if RC deck. Enter plan area of trusses, purlin run length, and plates/bolts — or use Auto-fill after choosing type.</p>
                   <div class="grid sm:grid-cols-3 gap-2">
                     <div>
                       <label class="text-gray-500">Truss type</label>
@@ -1086,14 +1088,17 @@
                     <div><label class="text-gray-500">Purlins (m run)</label><input id="to_purlin" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
                     <div><label class="text-gray-500">Plates / bolts (kg)</label><input id="to_truss_fixings" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
                   </div>
+                  <p class="text-[10px] text-gray-500">These quantities go to BOQ on Generate. Auto-fill can estimate from GFA when a truss type is selected.</p>
                 </div>
               </details>
-              <details class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
-                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100">
-                  <span class="text-blue-600 text-xs">▼</span> Steel structure — RHS / SHS / CHS / angles (optional)
+
+              <!-- STEEL STRUCTURE — separate from truss -->
+              <details id="steelSection" class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
+                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100 select-none" onclick="event.stopPropagation();">
+                  <span class="text-blue-600 text-xs collapse-arrow">▼</span> Steel structure — RHS / SHS / CHS / angles <span class="font-normal text-xs text-gray-500">(optional)</span>
                 </summary>
-                <div class="px-3 pb-3 text-xs space-y-2">
-                  <p class="text-gray-500">Enter <strong>shape + dimensions + thickness + length</strong> — app calculates kg/m and weight. Leave closed for RC-only buildings.</p>
+                <div class="px-3 pb-3 text-xs space-y-2 border-t border-slate-100 dark:border-slate-800">
+                  <p class="text-gray-500 pt-2">Enter <strong>shape + dimensions + thickness + length</strong>. App calculates kg/m and weight. Separate from roof truss above.</p>
                   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                     <div>
                       <label class="text-gray-500">Section type</label>
@@ -1116,7 +1121,7 @@
                     </div>
                     <div>
                       <label class="text-gray-500" id="steelThkLabel">Thickness t (mm)</label>
-                      <input id="steelThk" type="number" step="0.1" min="0.3" value="5" title="Wall thickness mm — allows 0.3–0.9 for light sheet" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                      <input id="steelThk" type="number" step="0.1" min="0.3" value="5" title="Allows under 1 mm" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
                     </div>
                     <div>
                       <label class="text-gray-500">Length of this member (m)</label>
@@ -1132,11 +1137,8 @@
                     <span>This entry: <strong id="steelWtOut">0</strong> kg</span>
                     <span class="text-gray-500 text-[10px]" id="steelSizeOut"></span>
                   </div>
-                  <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="addSteelFromSize()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-medium">+ Add to takeoff totals</button>
-                    <button type="button" onclick="calcSteelKgm()" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg text-xs">Recalculate</button>
-                  </div>
-                  <p class="text-[10px] text-gray-500 font-medium mt-1">Running totals (edit if needed) → Generate BOQ</p>
+                  <button type="button" onclick="addSteelFromSize()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-medium">+ Add steel members to takeoff totals</button>
+                  <p class="text-[10px] text-gray-500 font-medium mt-1">Running steel totals → Generate BOQ</p>
                   <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     <div><label class="text-gray-500">RHS total (kg)</label><input id="to_steel_rhs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
                     <div><label class="text-gray-500">SHS total (kg)</label><input id="to_steel_shs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
@@ -1149,6 +1151,8 @@
                   </div>
                 </div>
               </details>
+
+
 
 
               <details id="slabPanelsSection" class="section-collapse mt-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20">
@@ -2365,13 +2369,23 @@
         <div>
           <h3 class="font-semibold text-emerald-600 mb-1">Tabs</h3>
           <ul class="space-y-1.5 text-gray-600 dark:text-gray-300">
-            <li><strong>Setup</strong> — Project name, buildings, GFA, structure, concrete grades, rebar schedule, specs (doors, windows, roof, lifts…).</li>
-            <li><strong>Takeoff</strong> — Quantities: structure, finishes, M&E, hospital rooms, site/pool/gas/landscape, escalators, generators…</li>
-            <li><strong>Rates</strong> — Resource prices + Material/Manpower/Machinery build-up. Rebuild rates from market prices.</li>
-            <li><strong>BOQ</strong> — Bill of Quantities with specs & method of measurement. Editable.</li>
-            <li><strong>Summary</strong> — Totals, charts, cost by building.</li>
-            <li><strong>Export</strong> — Professional Excel (cover, takeoff, BOQ, rates, rebar schedule, signatures).</li>
+            <li><strong>Setup</strong> — Buildings, GFA, foundation, specs, rebar, optional slab panels / truss / steel (each under its own ▼).</li>
+            <li><strong>Takeoff</strong> — Quantities including excavation by depth, backfill, structure, finishes, M&E.</li>
+            <li><strong>Rates</strong> — Material / manpower / machinery; rebuild unit rates.</li>
+            <li><strong>BOQ</strong> — Ethiopian-style Bill of Quantities (editable).</li>
+            <li><strong>Summary</strong> — Totals and cost by building.</li>
+            <li><strong>Export</strong> — Professional Excel; pay once per project name.</li>
             <li><strong>Saved</strong> — Reload drafts and unlocked projects.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-amber-600 mb-1">Optional Setup blocks (each has its own ▼)</h3>
+          <ul class="space-y-1.5 text-gray-600 dark:text-gray-300">
+            <li><strong>Roof truss &amp; purlins</strong> — For timber/steel truss roofs only. Enter plan m², purlin m, plates/bolts. Not for RC deck. Collapse by clicking the same ▼ title again.</li>
+            <li><strong>Steel structure (RHS/SHS/CHS…)</strong> — Separate section for frames and hollow sections. Enter H×B×t and length; app calculates kg. Button: “Add steel members to takeoff totals” (only for steel, not truss).</li>
+            <li><strong>Slab panels &amp; slab rebar</strong> — Floor, Nos, shape, short×long, thickness; Suggest bars. GF without basement = on-grade mesh.</li>
+            <li><strong>Slab rebar helper / pictures</strong> — Optional guides; keep closed if you use the panel tool.</li>
           </ul>
         </div>
 
@@ -4866,7 +4880,10 @@
       document.querySelectorAll('details.tab-content').forEach(d => { d.open = false; });
       const slab = document.getElementById('slabPanelsSection');
       if (slab) slab.open = false;
-      // Nested project-info / buildings cards inside setup
+      ['trussSection','steelSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.open = false;
+      });
       document.querySelectorAll('#tab-setup details').forEach(d => { d.open = false; });
     }
     document.addEventListener('DOMContentLoaded', forceSetupCardsCollapsed);
@@ -5680,14 +5697,18 @@
     }
     
     const WIZARD_STEPS = [
-      { title: 'Welcome to EthioBuild', body: 'Ethiopian consultant-style estimating: multi-building projects, takeoff, rates, BOQ and professional Excel. Explore free — pay only when you Export.', tab: 'setup' },
-      { title: '1. Buildings first', body: 'Open Project Setup → Buildings in this project. Add each block (e.g. Main house, Store). Set the ACTIVE building — all takeoff applies to that building only.', tab: 'setup' },
-      { title: '2. Project info for active building', body: 'Set type, GFA, floors, foundation. G+0 store/warehouse can use Trench masonry (no pad). Poor soil can be marked “treated” so pad/strip stays viable for G+0–G+2.', tab: 'setup' },
-      { title: '3. Specs & finishes', body: 'Detailed specifications: doors, windows, and separate internal / external surface finishes (emulsion, mineral, quartz, ceramic, tiles…). Each building can differ.', tab: 'setup' },
-      { title: '4. Rebar schedule', body: 'Add columns, beams, slabs. For slab +ve / -ve / distribution: enter Span, panel Width, and Bar length (m). -ve bars are shorter than span — kg updates from real lengths and spacing.', tab: 'setup' },
-      { title: '5. Takeoff', body: 'Auto-fill from GFA or type quantities. Optional systems (lifts, HVAC) stay at 0 unless needed. Trench foundation fills trench excavation, masonry, lean concrete and backfill.', tab: 'takeoff' },
-      { title: '6. Generate BOQ', body: 'One Generate builds all buildings into one BOQ (tagged per building). Undo last Generate if you clicked by mistake. Summary and Excel use separate sheets per building.', tab: 'boq' },
-      { title: '7. Export Excel', body: 'Professional Excel: Cover, Summary, per-building BOQ / Takeoff / Rebar, Rates, Certification. Ethiopian style: BILL NO., TOTAL CARRIED TO SUMMARY.', tab: 'export' }
+      { title: 'Welcome to EthioBuild', body: 'Ethiopian consultant/contractor-style estimating: multi-building projects, depth-banded excavation, rebar, steel, trusses, takeoff, rates, BOQ and professional Excel. Explore free — pay only when you Export.', tab: 'setup' },
+      { title: '1. Buildings first', body: 'Open 1. Project Setup → Buildings. Add each block. Set ACTIVE building — takeoff and rebar apply to that building only.', tab: 'setup' },
+      { title: '2. Project info', body: 'Type, floor areas (GFA), foundation (pad / trench masonry / mat / pile), soil, seismic, wind. G+0 warehouse can use trench masonry without RC pads.', tab: 'setup' },
+      { title: '3. Specs & finishes', body: 'Doors and windows: list size or custom W×H mm. Roof CGI/EGA gauges. Internal and external finishes separately. Optional blocks stay collapsed.', tab: 'setup' },
+      { title: '4. Rebar schedule', body: 'Add Column/Beam/Pad. Rename e.g. 1F-C1. Enter Nos, sizes, bar diameter, spacing — kg calculates including stirrups.', tab: 'setup' },
+      { title: '5. Slab panels (optional)', body: 'Open Slab panels. Floor, Nos, short×long, thickness, shape. Suggest bars for active panel. GF without basement = slab on grade.', tab: 'setup' },
+      { title: '6. Roof truss (optional)', body: 'Open Roof truss & purlins only if not RC deck. Choose type, span, purlins. Enter plan m², purlin m, plates/bolts. Separate from the Steel RHS section.', tab: 'setup' },
+      { title: '7. Steel RHS/CHS (optional)', body: 'Open Steel structure for frames. Enter H, B, t (can be under 1 mm), length, Nos. App calculates kg/m. Use Add steel members to takeoff — only for this section, not truss.', tab: 'setup' },
+      { title: '8. Takeoff', body: 'Open Quantity Takeoff. Auto-fill from GFA, then adjust. Excavation split by depth (1.5 m / 3 m / over). Fill backfill and cart-away. M&E stay 0 until you enter qty.', tab: 'takeoff' },
+      { title: '9. Rates', body: 'Open Resources & Rates. Edit material, manpower, machinery if needed, then rebuild unit rates.', tab: 'rates' },
+      { title: '10. Generate BOQ', body: 'Generate BOQ from takeoff. Items tagged per building. Undo last Generate if needed. Check Summary.', tab: 'boq' },
+      { title: '11. Export Excel', body: 'Professional Excel with Ethiopian BOQ style. Pay only on first export of that project name.', tab: 'export' }
     ];
     let wizardStep = 0;
     function startWizard() {
