@@ -1342,6 +1342,45 @@
               </div>
             </details>
 
+              
+              <!-- Concrete rebar result — sits with slab/concrete works -->
+              <div id="rebarTotalCard" class="mt-4 mb-2 p-3 rounded-xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50/80 dark:bg-blue-950/30">
+                <p class="text-xs font-semibold text-blue-900 dark:text-blue-200 mb-2">Reinforcement schedule result (concrete members + slab panels)</p>
+                <div class="overflow-x-auto">
+                  <table class="min-w-full text-sm">
+                    <thead>
+                      <tr class="text-left text-xs text-slate-600 dark:text-slate-400 border-b border-blue-200 dark:border-blue-800">
+                        <th class="py-1.5 pr-4 font-medium">Item</th>
+                        <th class="py-1.5 pr-4 font-medium text-right">Value</th>
+                      </tr>
+                    </thead>
+                    <tbody class="text-slate-800 dark:text-slate-100">
+                      <tr class="border-b border-blue-100 dark:border-blue-900/50">
+                        <td class="py-1.5 pr-4">Total scheduled rebar</td>
+                        <td class="py-1.5 text-right font-bold tabular-nums"><span id="rebarScheduleTotal">0</span> kg</td>
+                      </tr>
+                      <tr class="border-b border-blue-100 dark:border-blue-900/50">
+                        <td class="py-1.5 pr-4">Total (tonnes)</td>
+                        <td class="py-1.5 text-right font-bold tabular-nums"><span id="rebarScheduleTonne">0</span> t</td>
+                      </tr>
+                      <tr>
+                        <td class="py-1.5 pr-4 text-xs text-slate-600 dark:text-slate-400" colspan="2">Includes main bars + stirrups/links (from Ø, spacing &amp; member size)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="mt-2 grid sm:grid-cols-2 gap-2 text-[10px] text-slate-600 dark:text-slate-400">
+                  <div class="rounded-lg bg-white/70 dark:bg-slate-900/40 px-2 py-1.5">
+                    <span class="font-medium text-slate-700 dark:text-slate-300">Typical grades (Ethiopia)</span><br>
+                    S-300 for ≤Ø12 · S-400 for &gt;Ø12 · S-500 high-strength — set per row
+                  </div>
+                  <div class="rounded-lg bg-white/70 dark:bg-slate-900/40 px-2 py-1.5">
+                    <span class="font-medium text-slate-700 dark:text-slate-300">Stirrups / links</span><br>
+                    Closed stirrups: columns, beams, straps, pads · Spiral/rings: piles
+                  </div>
+                </div>
+              </div>
+
               <!-- spacing: concrete/slab works above · steel/truss below -->
               <div class="my-6 border-t-2 border-dashed border-slate-300 dark:border-slate-600" aria-hidden="true"></div>
               <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2 px-1">Steel &amp; roof structure (optional — different from concrete slab works above)</p>
@@ -1446,8 +1485,6 @@
                 </div>
               </details>
 
-              
-              Total scheduled rebar: <strong id="rebarScheduleTotal">0</strong> kg (<span id="rebarScheduleTonne">0</span> t) — includes <strong>main bars + stirrups/links</strong> (from Ø, spacing and member size). Ethiopian practice: often S-300 for ≤Ø12, S-400 for &gt;Ø12; S-500 for high-strength — adjust grade per row. Columns, beams, strap beams, pads and combined footings use closed stirrups; piles use spiral/rings.</p>
               <details class="section-collapse mt-3 rounded-lg border border-gray-200 dark:border-gray-700">
               <summary class="cursor-pointer list-none px-2 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
                 <span class="text-blue-600 text-xs">▼</span> Material defaults &amp; rebar grades <span class="text-xs font-normal text-gray-500">— cement, sand, CGI, grades</span>
