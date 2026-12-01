@@ -204,7 +204,7 @@
     .text-\[10px\], .text-\[11px\] { font-size: 0.75rem !important; }
     input, select, button, textarea { font-size: 0.9rem; }
     #appZoomRoot { transform-origin: top center; transition: transform 0.15s ease; }
-    .zoom-bar { position: fixed; bottom: 1rem; right: 1rem; z-index: 99990; display: flex; gap: 0.25rem; align-items: center;
+    .zoom-bar { position: fixed; bottom: 1rem; right: 1rem; /* Guide FAB sits above */ z-index: 99990; display: flex; gap: 0.25rem; align-items: center;
       background: rgba(15,23,42,0.92); color: #fff; padding: 0.35rem 0.5rem; border-radius: 999px; box-shadow: 0 4px 20px rgba(0,0,0,0.25); font-size: 13px; }
     .zoom-bar button { width: 2rem; height: 2rem; border-radius: 999px; background: #334155; color: #fff; font-weight: 700; border: none; cursor: pointer; }
     .zoom-bar button:hover { background: #475569; }
@@ -2359,23 +2359,27 @@
   <!-- HELP / INSTRUCTIONS MODAL -->
   
   <!-- Guided Wizard -->
-  <div id="wizardModal" class="fixed inset-0 z-[160] bg-black/60 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md">
-      <div class="p-5 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
-        <h2 class="font-bold text-lg" id="wizardTitle">Welcome</h2>
-        <button onclick="closeWizard()" class="text-2xl text-gray-400">&times;</button>
-      </div>
-      <div class="p-5">
-        <p class="text-xs text-blue-600 dark:text-blue-400 font-medium mb-2" id="wizardStepLabel"></p>
-        <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed min-h-[100px]" id="wizardBody"></p>
-        <div class="flex gap-1 mt-4 mb-2" id="wizardDots"></div>
-        <div class="flex gap-2 mt-4">
-          <button type="button" onclick="wizardPrev()" id="wizardPrevBtn" class="px-4 py-2 text-sm rounded-xl bg-gray-100 dark:bg-gray-800">Back</button>
-          <button type="button" onclick="wizardNext()" id="wizardNextBtn" class="flex-1 py-2.5 text-sm font-semibold rounded-xl bg-blue-600 text-white">Next</button>
-        </div>
-      </div>
+  <!-- Floating guide: does not cover the page -->
+  <button type="button" id="guideFab" onclick="startWizard()" class="no-print fixed bottom-20 right-4 z-[99980] px-3 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg flex items-center gap-1.5" title="Step-by-step guide">
+    <span aria-hidden="true">🧭</span> Guide
+  </button>
+  <div id="wizardModal" class="no-print hidden fixed bottom-20 right-4 z-[99985] w-[min(100vw-1.5rem,22rem)] max-h-[min(70vh,28rem)] flex flex-col rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-gray-900 overflow-hidden" style="touch-action:none;">
+    <div id="wizardDragHandle" class="px-3 py-2 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-blue-600 text-white cursor-move select-none" title="Drag to move">
+      <h2 class="font-semibold text-sm flex items-center gap-1.5" id="wizardTitle"><span class="opacity-80 text-xs" aria-hidden="true">⋮⋮</span> Guide</h2>
+      <button type="button" onclick="closeWizard()" class="text-xl leading-none opacity-90 hover:opacity-100 px-1" title="Close guide">&times;</button>
+    </div>
+    <div class="p-3 overflow-y-auto flex-1">
+      <p class="text-[11px] text-blue-600 dark:text-blue-400 font-medium mb-1" id="wizardStepLabel"></p>
+      <p class="text-sm text-gray-700 dark:text-gray-200 leading-relaxed" id="wizardBody" style="white-space:pre-line"></p>
+      <p id="wizardStatus" class="text-[11px] mt-2 px-2 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-900"></p>
+      <div class="flex gap-1 mt-3" id="wizardDots"></div>
+    </div>
+    <div class="p-2 border-t border-gray-100 dark:border-gray-800 flex gap-2 bg-gray-50 dark:bg-gray-800/50">
+      <button type="button" onclick="wizardPrev()" id="wizardPrevBtn" class="px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600">Back</button>
+      <button type="button" onclick="wizardNext()" id="wizardNextBtn" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white">Next</button>
     </div>
   </div>
+
 
   <div id="helpModal" class="fixed inset-0 z-[150] bg-black/60 hidden items-center justify-center p-4 no-print">
     <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
@@ -5750,43 +5754,49 @@
     
     const WIZARD_BY_LANG = {
       en: [
-        { title: 'Welcome to EthioBuild', body: 'Step-by-step estimating for Ethiopian projects: buildings, takeoff, rates, BOQ and Excel. Follow each step — you can go Back anytime.', tab: 'setup' },
-        { title: 'Step 1 — Buildings', body: 'Open “1. Project Setup”. Add each building/block and set the ACTIVE one. Takeoff and rebar apply to the active building.', tab: 'setup' },
-        { title: 'Step 2 — Project info', body: 'Enter type, floor areas, foundation (pad, trench masonry, mat or pile), soil, seismic and wind. City sets location defaults.', tab: 'setup' },
-        { title: 'Step 3 — Specs & finishes', body: 'Choose doors/windows (or custom size in mm), roof CGI/EGA gauge, and finishes. Optional sections stay collapsed until you open them.', tab: 'setup' },
-        { title: 'Step 4 — Rebar schedule', body: 'Add columns, beams, pads. Rename members (e.g. 1F-C1). Enter Nos, sizes, bar Ø and spacing — kg is calculated including stirrups.', tab: 'setup' },
-        { title: 'Step 5 — Slab panels (optional)', body: 'Open Slab panels. Add floor, Nos, short×long, thickness. Use “Suggest bars”. Ground floor without basement is treated as slab on grade.', tab: 'setup' },
-        { title: 'Step 6 — Truss & steel (optional)', body: 'Roof truss: only if not RC deck. Steel RHS/SHS/CHS: enter dimensions and length — the app calculates weight. Separate sections.', tab: 'setup' },
-        { title: 'Step 7 — Quantity Takeoff', body: 'Open “2. Quantity Takeoff”. Auto-fill from GFA, then adjust. Excavation is by depth (1.5 m / 3 m / over). Include backfill where needed.', tab: 'takeoff' },
-        { title: 'Step 8 — Rates (optional)', body: 'Open “3. Resources & Rates” to review material, manpower and machinery. Change only if your market differs.', tab: 'rates' },
-        { title: 'Step 9 — Generate BOQ', body: 'At the bottom of Takeoff, click Generate BOQ. Other buildings already generated stay in the bill. Use Undo if you clicked by mistake.', tab: 'boq' },
-        { title: 'Step 10 — Summary & finish', body: 'Open Summary to review totals by building. When the estimate looks right, use Export for a professional Excel file.', tab: 'summary' }
+        { title: 'Welcome', body: 'This guide follows YOUR project. Fill what is highlighted on the page. Green ✓ = step OK. Use Next only when ready — or skip optional steps.', tab: 'setup', fields: [] },
+        { title: 'Buildings & project name', body: '1) Type a clear Project Name.\n2) Optional: Client name.\n3) In “Buildings in this project”, rename Main building or + Add building.\n4) Click a building so it is ACTIVE (takeoff applies to active only).', tab: 'setup', focus: 'projName', fields: ['projName'] },
+        { title: 'Location & building type', body: '1) Choose City / Region (sets cost factor, typical soil & wind).\n2) Building Type (villa, apartment, warehouse…).\n3) Structural system if shown (RC / steel / hybrid).', tab: 'setup', focus: 'projCity', fields: ['projCity', 'projType'] },
+        { title: 'Floors, areas & foundation', body: '1) Set Above-ground floors (G+) and basements.\n2) Fill Area of each floor (m²) in the list — Ground, 1st, 2nd… (GFA total updates from the sum).\n3) Choose Foundation: pad, trench masonry (G+0 store/warehouse), mat, or pile.\n4) Floor-to-floor height if needed.\n5) Concrete grades by member if you use different strengths.', tab: 'setup', focus: 'floorAreasList', fields: ['projFloors', 'floorAreas', 'projFoundation'] },
+        { title: 'Soil, seismic & wind', body: '1) Soil bearing capacity.\n2) Seismic zone (often from city).\n3) Design wind region.\nChange only if your geotech/structural report differs from the city defaults.', tab: 'setup', fields: ['projSoil'] },
+        { title: 'Doors, windows & roof specs', body: 'Open Detailed specifications (▼).\n• External / internal doors — size or custom W×H mm.\n• Windows — size or custom mm.\n• Roof: CGI/EGA gauge (28–35) or tiles.\n• Finishes: internal vs external as needed.', tab: 'setup', fields: [] },
+        { title: 'Rebar schedule (structure)', body: 'Add Column / Beam / Pad rows. Rename (e.g. 1F-C1). Enter Nos, length, bar Ø, spacing — kg includes stirrups. Skip if you only use Auto-fill takeoff for now.', tab: 'setup', fields: [] },
+        { title: 'Slab panels (optional)', body: 'Open Slab panels ▼. Add floor level, Nos, short×long sides, thickness, shape. Suggest bars for the active panel. GF without basement = on-grade mesh.', tab: 'setup', fields: [] },
+        { title: 'Truss & steel (optional)', body: 'Roof truss ▼ only if not RC deck (plan m², purlins).\nSteel ▼: RHS/SHS/CHS — H, B, t, length, Nos → Add to takeoff. Skip for pure RC buildings.', tab: 'setup', fields: [] },
+        { title: 'Quantity Takeoff', body: 'Open “2. Quantity Takeoff”.\n1) Auto-fill from GFA.\n2) Check excavation by depth (1.5 m / 3 m / over).\n3) Backfill & cart-away.\n4) Structure, finishes — adjust zeros that should have qty.\n5) M&E only if needed (leave 0 otherwise).', tab: 'takeoff', fields: ['to_excavation', 'to_columns'] },
+        { title: 'Rates (optional)', body: 'Open “3. Resources & Rates”. Change material/manpower/machinery only if your market differs, then rebuild rates.', tab: 'rates', fields: [] },
+        { title: 'Generate BOQ', body: 'At the bottom of Takeoff: Generate BOQ from Takeoff.\n• No repeated confirm.\n• Undo if clicked by mistake.\n• Other buildings already generated stay in the bill.', tab: 'boq', fields: [] },
+        { title: 'Summary & export', body: 'Open Summary — cost by building. When satisfied, Export Excel. The guide ends here; you can reopen Guide anytime.', tab: 'summary', fields: [] }
       ],
       am: [
-        { title: 'እንኳን ወደ EthioBuild በደህና መጡ', body: 'ለኢትዮጵያ ፕሮጀክቶች ደረጃ በደረጃ ግምት። እያንዳንዱን ደረጃ ይከተሉ — በማንኛውም ጊዜ ተመለስ ማለት ይችላሉ።', tab: 'setup' },
-        { title: 'ደረጃ 1 — ህንጻዎች', body: '“1. Project Setup” ይክፈቱ። ህንጻ ያክሉ እና ACTIVE ያድርጉ። ቁጥር መውሰድ ለንቁ ህንጻ ነው።', tab: 'setup' },
-        { title: 'ደረጃ 2 — የፕሮጀክት መረጃ', body: 'ዓይነት፣ የወለል ስፋት፣ መሠረት፣ አፈር፣ የመሬት መንቀጥቀጥ፣ ንፋስ። ከተማ ነባሪዎችን ያስተካክላል።', tab: 'setup' },
-        { title: 'ደረጃ 3 — መግለጫዎች', body: 'በር/መስኮት፣ ጣሪያ CGI/EGA፣ ፊኒሽ። አማራጭ ክፍሎች ተዘግተው ይቆያሉ።', tab: 'setup' },
-        { title: 'ደረጃ 4 — የብረት መርሐግብር', body: 'አምድ፣ ጨረር፣ ፓድ። ስም (1F-C1)፣ ብዛት፣ መጠን፣ ዲያሜትር — ኪግ ይሰላል።', tab: 'setup' },
-        { title: 'ደረጃ 5 — ስላብ (አማራጭ)', body: 'Slab panels፡ ወለል፣ Nos፣ አጭር×ረጅም። Suggest bars። ያለ ቤዝመንት GF በአፈር ላይ ነው።', tab: 'setup' },
-        { title: 'ደረጃ 6 — ትረስ/ብረት (አማራጭ)', body: 'ትረስ ለ RC ያልሆነ ጣሪያ። RHS/CHS፡ ልኬት እና ርዝመት — ክብደት ይሰላል።', tab: 'setup' },
-        { title: 'ደረጃ 7 — ቁጥር መውሰድ', body: 'Quantity Takeoff፡ ከ GFA በራስ ሙላ። ቁፋሮ በጥልቀት። ባክፊል።', tab: 'takeoff' },
-        { title: 'ደረጃ 8 — ዋጋዎች', body: 'Resources & Rates — ገበያዎ ከተለየ ብቻ ይቀይሩ።', tab: 'rates' },
-        { title: 'ደረጃ 9 — BOQ', body: 'Generate BOQ በ Takeoff ግርጌ። Undo በስህተት ከጫኑ።', tab: 'boq' },
-        { title: 'ደረጃ 10 — ማጠቃለያ', body: 'Summary ይመልከቱ። ግምቱ ሲረጋጋ Excel Export።', tab: 'summary' }
+        { title: 'እንኳን ደህና መጡ', body: 'ይህ መመሪያ ፕሮጀክትዎን ይከተላል። በገጹ ላይ የሚያበራውን ይሙሉ። ✓ = ደረጃ ተጠናቋል።', tab: 'setup', fields: [] },
+        { title: 'ህንጻዎች እና ስም', body: '1) የፕሮጀክት ስም። 2) ደንበኛ (አማራጭ)። 3) ህንጻዎችን ይሰይሙ ወይም ያክሉ። 4) ACTIVE ህንጻ ይምረጡ።', tab: 'setup', focus: 'projName', fields: ['projName'] },
+        { title: 'ቦታ እና ዓይነት', body: 'ከተማ / ክልል፣ የህንጻ ዓይነት፣ መዋቅር (RC/ብረት) ይምረጡ።', tab: 'setup', focus: 'projCity', fields: ['projCity', 'projType'] },
+        { title: 'ወለል፣ GFA፣ መሠረት', body: 'G+ ወለሎች፣ ቤዝመንት፣ GFA (ሜ²)፣ መሠረት (pad / trench / mat / pile)።', tab: 'setup', focus: 'projGFA', fields: ['projGFA', 'projFloors', 'projFoundation'] },
+        { title: 'አፈር እና ሴይስሚክ', body: 'የአፈር አቅም፣ የመሬት መንቀጥቀጥ ዞን፣ ንፋስ — ከተማ ነባሪ ሊሞላ ይችላል።', tab: 'setup', fields: ['projSoil'] },
+        { title: 'በር፣ መስኮት፣ ጣሪያ', body: 'Detailed specifications ▼ — በሮች፣ መስኮቶች፣ CGI/EGA፣ ፊኒሽ።', tab: 'setup', fields: [] },
+        { title: 'የብረት መርሐግብር', body: 'አምድ/ጨረር/ፓድ ያክሉ። ብዛት፣ Ø፣ ክፍተት። ወይም ወደ Auto-fill ይሂዱ።', tab: 'setup', fields: [] },
+        { title: 'ስላብ (አማራጭ)', body: 'Slab panels ▼ — ወለል፣ Nos፣ አጭር×ረጅም፣ Suggest bars።', tab: 'setup', fields: [] },
+        { title: 'ትረስ እና ብረት', body: 'ትረስ / RHS-CHS — ካስፈለገ ብቻ።', tab: 'setup', fields: [] },
+        { title: 'ቁጥር መውሰድ', body: 'Takeoff → Auto-fill → ቁፋሮ በጥልቀት → ባክፊል → ያስተካክሉ።', tab: 'takeoff', fields: ['to_excavation', 'to_columns'] },
+        { title: 'ዋጋዎች', body: 'Rates — ገበያዎ ከተለየ ብቻ።', tab: 'rates', fields: [] },
+        { title: 'BOQ ማመንጨት', body: 'Generate BOQ በ Takeoff ግርጌ። Undo ካስፈለገ።', tab: 'boq', fields: [] },
+        { title: 'ማጠቃለያ', body: 'Summary → Export Excel ሲዘጋጁ።', tab: 'summary', fields: [] }
       ],
       om: [
-        { title: 'Baga gara EthioBuild dhuftan', body: 'Gatii ijaarsa Itoophiyaa sadarkaan hordofaa. Deebi\'uu ni dandeessa.', tab: 'setup' },
-        { title: 'Tarkaanfii 1 — Ijaarsa', body: 'Project Setup: ijaarsa dabali, ACTIVE godhi.', tab: 'setup' },
-        { title: 'Tarkaanfii 2 — Odeeffannoo', body: 'Gosa, bal\'ina, bu\'uura, biyyee, seysmik, bubbee.', tab: 'setup' },
-        { title: 'Tarkaanfii 3 — Specs', body: 'Balbala, foddaa, roof, finish filadhu.', tab: 'setup' },
-        { title: 'Tarkaanfii 4 — Rebar', body: 'Column/beam/pad: Nos, size, Ø, spacing.', tab: 'setup' },
-        { title: 'Tarkaanfii 5 — Slab', body: 'Slab panels: floor, Nos, short×long; Suggest bars.', tab: 'setup' },
-        { title: 'Tarkaanfii 6 — Truss/steel', body: 'Truss yoo RC hin taane. RHS: size fi length.', tab: 'setup' },
-        { title: 'Tarkaanfii 7 — Takeoff', body: 'Auto-fill GFA; qotinsa depth dhaan.', tab: 'takeoff' },
-        { title: 'Tarkaanfii 8 — Rates', body: 'Resources ilaali yoo barbaachise.', tab: 'rates' },
-        { title: 'Tarkaanfii 9 — BOQ', body: 'Generate BOQ; Undo yoo dogoggora.', tab: 'boq' },
-        { title: 'Tarkaanfii 10 — Xumura', body: 'Summary ilaali; Excel Export.', tab: 'summary' }
+        { title: 'Baga nagaan dhuftan', body: 'Qajeelchi pirojektii kee hordofa. Dirree irratti guuti.', tab: 'setup', fields: [] },
+        { title: 'Ijaarsa fi maqaa', body: 'Maqaa pirojektii galchi; ijaarsa ACTIVE godhi.', tab: 'setup', focus: 'projName', fields: ['projName'] },
+        { title: 'Iddoo fi gosa', body: 'Magaalaa, gosa ijaarsaa filadhu.', tab: 'setup', focus: 'projCity', fields: ['projCity', 'projType'] },
+        { title: 'Floor, GFA, foundation', body: 'GFA, floor, foundation filadhu.', tab: 'setup', focus: 'projGFA', fields: ['projGFA', 'projFloors', 'projFoundation'] },
+        { title: 'Biyyee / seysmik', body: 'Soil, seismic, wind ilaali.', tab: 'setup', fields: ['projSoil'] },
+        { title: 'Specs', body: 'Balbala, foddaa, roof specs.', tab: 'setup', fields: [] },
+        { title: 'Rebar', body: 'Column/beam dabalii ykn Takeoff.', tab: 'setup', fields: [] },
+        { title: 'Slab', body: 'Slab panels yoo barbaachise.', tab: 'setup', fields: [] },
+        { title: 'Truss/steel', body: 'Yoo barbaachise qofa.', tab: 'setup', fields: [] },
+        { title: 'Takeoff', body: 'Auto-fill GFA; qotinsa; backfill.', tab: 'takeoff', fields: ['to_excavation', 'to_columns'] },
+        { title: 'Rates', body: 'Rates yoo gabaasa jijjiirte.', tab: 'rates', fields: [] },
+        { title: 'BOQ', body: 'Generate BOQ.', tab: 'boq', fields: [] },
+        { title: 'Summary', body: 'Summary / Export.', tab: 'summary', fields: [] }
       ]
     };
     function getWizardSteps() {
@@ -5795,50 +5805,384 @@
     }
     var WIZARD_STEPS = WIZARD_BY_LANG.en;
     let wizardStep = 0;
-    function startWizard() {
-      wizardStep = 0;
-      document.getElementById('wizardModal').classList.remove('hidden');
-      document.getElementById('wizardModal').classList.add('flex');
-      renderWizard();
+    
+    
+    
+    
+    
+    /** ========== SMART GUIDE: auto-scans every input/select on the page ========== */
+    function guideIsFilled(el) {
+      if (!el || el.disabled) return true;
+      const tag = (el.tagName || '').toLowerCase();
+      const type = (el.type || '').toLowerCase();
+      if (type === 'hidden' || type === 'button' || type === 'submit' || type === 'checkbox' || type === 'radio') return true;
+      if (tag === 'select') return !(el.value === '' || el.value == null);
+      if (type === 'number') return String(el.value || '').trim() !== '';
+      return String(el.value || '').trim() !== '';
     }
-    function closeWizard() {
-      document.getElementById('wizardModal').classList.add('hidden');
-      document.getElementById('wizardModal').classList.remove('flex');
-      localStorage.setItem('eb_wizard_seen', '1');
-    }
-    function renderWizard() {
-      const steps = (typeof getWizardSteps === 'function') ? getWizardSteps() : WIZARD_STEPS;
-      const s = steps[wizardStep];
-      if (!s) return;
-      document.getElementById('wizardTitle').textContent = s.title;
-      document.getElementById('wizardBody').textContent = s.body;
-      const lab = document.getElementById('wizardStepLabel');
-      if (lab) lab.textContent = ((currentLang === 'am') ? 'ደረጃ ' : 'Step ') + (wizardStep + 1) + ' / ' + steps.length;
-      document.getElementById('wizardPrevBtn').style.visibility = wizardStep === 0 ? 'hidden' : 'visible';
-      const L = { finish:{en:'Finish',am:'ጨርስ',om:"Xumuri"}, next:{en:'Next',am:'ቀጣይ',om:'Itti fufi'}, back:{en:'Back',am:'ተመለስ',om:"Deebi'i"} };
-      const lang = currentLang || 'en';
-      document.getElementById('wizardNextBtn').textContent = wizardStep === steps.length - 1 ? (L.finish[lang]||L.finish.en) : (L.next[lang]||L.next.en);
-      const pb = document.getElementById('wizardPrevBtn');
-      if (pb) pb.textContent = L.back[lang] || L.back.en;
-      document.getElementById('wizardDots').innerHTML = steps.map((_, i) =>
-        `<span class="h-1.5 flex-1 rounded-full ${i === wizardStep ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}"></span>`
-      ).join('');
-      if (s.tab) {
-        const btn = document.querySelector(`.tab-btn[data-tab="${s.tab}"]`);
-        if (btn) btn.click();
+    function guideLabelFor(el) {
+      if (!el) return 'Field';
+      if (el.getAttribute('aria-label')) return el.getAttribute('aria-label').trim();
+      if (el.id) {
+        const lab = document.querySelector('label[for="' + el.id.replace(/"/g, '') + '"]');
+        if (lab && lab.textContent.trim()) return lab.textContent.trim().replace(/\s+/g, ' ').slice(0, 90);
       }
+      let p = el.parentElement;
+      for (let i = 0; i < 5 && p; i++) {
+        const lab = p.querySelector(':scope > label, :scope > .text-xs, :scope > span.text-gray-500');
+        if (lab && lab.textContent.trim() && lab.textContent.trim().length < 90)
+          return lab.textContent.trim().replace(/\s+/g, ' ');
+        p = p.parentElement;
+      }
+      // table header / floor row
+      if (el.getAttribute('data-floor-id')) {
+        const row = el.closest('div, tr');
+        if (row) {
+          const t = row.querySelector('span, label, td');
+          if (t) return ('Floor area: ' + t.textContent.trim()).replace(/\s+/g, ' ').slice(0, 90);
+        }
+        return 'Area of floor (' + el.getAttribute('data-floor-id') + ')';
+      }
+      if (el.placeholder) return el.placeholder;
+      if (el.title) return el.title;
+      return el.id || 'Field';
     }
-    function wizardNext() {
-      if (wizardStep >= WIZARD_STEPS.length - 1) { closeWizard(); return; }
-      wizardStep++;
-      renderWizard();
+    function guideSectionOf(el) {
+      const det = el.closest('details');
+      if (det) {
+        const sum = det.querySelector('summary');
+        if (sum) return sum.textContent.trim().replace(/\s+/g, ' ').slice(0, 70);
+      }
+      return '';
     }
-    function wizardPrev() {
-      if (wizardStep > 0) { wizardStep--; renderWizard(); }
+    function guideShouldScan(el) {
+      if (!el || el.disabled) return false;
+      const type = (el.type || '').toLowerCase();
+      if (['hidden', 'button', 'submit', 'file', 'color', 'range', 'checkbox', 'radio'].includes(type)) return false;
+      if (el.closest('#wizardModal, #helpModal, #lockScreen, #boqReplaceModal')) return false;
+      const id = el.id || '';
+      if (/^(zoom|lang|calc|steelKgm|steelWt|steelSizeOut|steelNos|wizard|guide)/i.test(id)) return false;
+      // skip empty template clones hidden
+      if (el.offsetParent === null && !el.closest('details')) return false;
+      return true;
+    }
+    function guidePriority(el) {
+      const id = (el.id || '').toLowerCase();
+      if (id === 'projname') return 10;
+      if (id === 'projclient') return 15;
+      if (id === 'projcity') return 20;
+      if (id === 'projtype') return 25;
+      if (id === 'projfloors' || id === 'projbasements' || id === 'projbasement') return 30;
+      if (el.hasAttribute('data-floor-id')) return 35;
+      if (id === 'projgfa') return 38;
+      if (id === 'projfoundation') return 40;
+      if (id === 'projfloorheight' || id === 'projstoreyheight') return 42;
+      if (id === 'projsoil') return 45;
+      if (id.indexOf('seismic') >= 0) return 46;
+      if (id.indexOf('wind') >= 0) return 47;
+      if (id.indexOf('spec') === 0) return 55;
+      if (id.indexOf('to_') === 0) {
+        if (/excavation|backfill|found|column|beam|slab|hardcore/.test(id)) return 70;
+        return 85;
+      }
+      return 100;
+    }
+    function guideScanAllFields() {
+      const nodes = document.querySelectorAll('input, select, textarea');
+      const list = [];
+      nodes.forEach(el => {
+        if (!guideShouldScan(el)) return;
+        list.push({
+          el: el,
+          id: el.id || el.getAttribute('data-floor-id') || '',
+          label: guideLabelFor(el),
+          section: guideSectionOf(el),
+          filled: guideIsFilled(el),
+          priority: guidePriority(el)
+        });
+      });
+      list.sort((a, b) => a.priority - b.priority);
+      return list;
+    }
+    function guideEmptyFields() {
+      return guideScanAllFields().filter(f => !f.filled);
+    }
+    function guideProgressStats() {
+      const all = guideScanAllFields();
+      const core = all.filter(f => f.priority <= 90);
+      const coreEmpty = core.filter(f => !f.filled);
+      const empty = all.filter(f => !f.filled);
+      return {
+        total: all.length,
+        filled: all.filter(f => f.filled).length,
+        empty: empty.length,
+        coreTotal: core.length,
+        coreFilled: core.length - coreEmpty.length,
+        coreEmpty: coreEmpty.length,
+        next: coreEmpty[0] || empty[0] || null,
+        coreEmptyList: coreEmpty.slice(0, 15)
+      };
+    }
+    function guideReveal(el) {
+      if (!el) return;
+      let p = el.parentElement;
+      while (p) {
+        if (p.tagName === 'DETAILS') p.open = true;
+        p = p.parentElement;
+      }
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { el.scrollIntoView(true); } catch (e2) {} }
+      document.querySelectorAll('.guide-ring').forEach(n => {
+        n.classList.remove('guide-ring', 'ring-2', 'ring-amber-500', 'ring-emerald-500');
+      });
+      el.classList.add('guide-ring', 'ring-2', 'ring-amber-500');
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+    }
+    let guideFieldIndex = 0;
+    
+    /** All core fields in fixed order (priority then DOM) — walk one-by-one, never skip */
+    function guideOrderedAll() {
+      const all = guideScanAllFields().filter(f => f.priority <= 90);
+      // Stable order: priority, then position in document
+      all.sort((a, b) => {
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        try {
+          const pos = a.el.compareDocumentPosition(b.el);
+          if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+          if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+        } catch (e) {}
+        return 0;
+      });
+      return all;
+    }
+    function guideOrderedEmpty() {
+      return guideOrderedAll().filter(f => !f.filled);
+    }
+    function guideShowCurrentField() {
+      const list = guideOrderedAll();
+      if (!list.length) {
+        guideFieldIndex = 0;
+        return null;
+      }
+      if (guideFieldIndex < 0) guideFieldIndex = 0;
+      if (guideFieldIndex >= list.length) guideFieldIndex = list.length - 1;
+      const cur = list[guideFieldIndex];
+      if (cur) guideReveal(cur.el);
+      return { cur: cur, list: list, index: guideFieldIndex };
+    }
+    function guideShowNextEmpty() {
+      // backward-compatible name: show current index in full sequence
+      return guideShowCurrentField();
+    }
+    function guideWhereAmIText() {
+      const list = guideOrderedAll();
+      const lang = currentLang || 'en';
+      const filled = list.filter(f => f.filled).length;
+      const pct = list.length ? Math.round(100 * filled / list.length) : 0;
+      if (lang === 'am') return 'ተሞልቷል ' + filled + '/' + list.length + ' (' + pct + '%) · መስክ ' + (guideFieldIndex + 1) + '/' + list.length;
+      return 'Filled ' + filled + '/' + list.length + ' (' + pct + '%) · Field ' + (guideFieldIndex + 1) + ' of ' + list.length;
+    }
+    function guideDetectProgress() {
+      const name = (document.getElementById('projName')?.value || '').trim();
+      if (!name) return 1;
+      const list = guideOrderedAll();
+      const empty = list.filter(f => !f.filled).length;
+      if (empty > 0) return 2;
+      if (typeof boqItems !== 'undefined' && boqItems.length > 0) return 12;
+      return 11;
+    }
+    function guideStepStatus() {
+      return guideOrderedAll().every(f => f.filled);
+    }
+    function guideMissingFields() {
+      return guideOrderedAll().filter(f => !f.filled).map(f => f.label);
+    }
+
+    function renderWizardStatusOnly() {
+      const list = guideOrderedAll();
+      const lang = currentLang || 'en';
+      const status = document.getElementById('wizardStatus');
+      if (!status) return;
+      if (!list.length) {
+        status.innerHTML = '<div class="font-semibold">No fields found</div>';
+        return;
+      }
+      if (guideFieldIndex >= list.length) guideFieldIndex = list.length - 1;
+      if (guideFieldIndex < 0) guideFieldIndex = 0;
+      const cur = list[guideFieldIndex];
+      const filled = list.filter(f => f.filled).length;
+      let html = '';
+      html += '<div class="font-semibold">' + (lang === 'am' ? 'አሁን: ' : 'Now: ') + (cur ? cur.label : '') + '</div>';
+      if (cur && cur.section) html += '<div class="opacity-80">' + (lang === 'am' ? 'ክፍል: ' : 'Section: ') + cur.section + '</div>';
+      html += '<div class="mt-1">' + (cur && cur.filled
+        ? (lang === 'am' ? '✓ ይህ መስክ ተሞልቷል — ቀጣይ ይጫኑ' : '✓ This field is filled — press Next when ready')
+        : (lang === 'am' ? '→ ይሙሉ፣ ከዚያ ቀጣይ' : '→ Fill this field, then press Next')) + '</div>';
+      html += '<div class="mt-1 opacity-90">' + guideWhereAmIText() + '</div>';
+      // Show nearby sequence (prev / current / next) so user sees no jumping
+      const from = Math.max(0, guideFieldIndex - 1);
+      const slice = list.slice(from, from + 5);
+      html += '<ul class="mt-1.5 ml-3 list-disc max-h-28 overflow-y-auto">';
+      slice.forEach((f, i) => {
+        const abs = from + i;
+        const mark = f.filled ? '✓ ' : '○ ';
+        html += '<li class="' + (abs === guideFieldIndex ? 'font-bold underline' : '') + '">' + mark + f.label + '</li>';
+      });
+      html += '</ul>';
+      status.innerHTML = html;
+      status.className = 'text-[11px] mt-2 px-2 py-1.5 rounded-lg ' +
+        (cur && cur.filled
+          ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-100'
+          : 'bg-amber-50 dark:bg-amber-900/30 text-amber-950 dark:text-amber-100');
     }
 
     
-    const HELP_BY_LANG = {
+    function makeGuideDraggable() {
+      const panel = document.getElementById('wizardModal');
+      const handle = document.getElementById('wizardDragHandle');
+      if (!panel || !handle) return;
+      if (handle.dataset.dragBound === '1') return;
+      handle.dataset.dragBound = '1';
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      const onDown = (e) => {
+        if (e.target && e.target.closest('button')) return;
+        dragging = true;
+        const rect = panel.getBoundingClientRect();
+        panel.style.left = rect.left + 'px';
+        panel.style.top = rect.top + 'px';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        startX = (e.touches ? e.touches[0].clientX : e.clientX);
+        startY = (e.touches ? e.touches[0].clientY : e.clientY);
+        origLeft = rect.left;
+        origTop = rect.top;
+        e.preventDefault();
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const x = (e.touches ? e.touches[0].clientX : e.clientX);
+        const y = (e.touches ? e.touches[0].clientY : e.clientY);
+        let nl = origLeft + (x - startX);
+        let nt = origTop + (y - startY);
+        const w = panel.offsetWidth || 280;
+        const h = panel.offsetHeight || 200;
+        nl = Math.max(0, Math.min(nl, window.innerWidth - Math.min(w, 60)));
+        nt = Math.max(0, Math.min(nt, window.innerHeight - Math.min(h, 40)));
+        panel.style.left = nl + 'px';
+        panel.style.top = nt + 'px';
+      };
+      const onUp = () => { dragging = false; };
+
+      handle.addEventListener('mousedown', onDown);
+      handle.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchend', onUp);
+    }
+
+
+    function startWizard() {
+      guideFieldIndex = 0;
+      window._guideUserTyping = false;
+      const m = document.getElementById('wizardModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      if (typeof makeGuideDraggable === 'function') makeGuideDraggable();
+      const fab = document.getElementById('guideFab');
+      if (fab) fab.classList.add('hidden');
+      try { wizardStep = guideDetectProgress(); } catch (e) { wizardStep = 0; }
+      // Start at first field in order (or first empty if many already filled)
+      const list = guideOrderedAll();
+      const firstEmpty = list.findIndex(f => !f.filled);
+      guideFieldIndex = firstEmpty >= 0 ? firstEmpty : 0;
+      renderWizard();
+      setTimeout(function() {
+        guideShowCurrentField();
+        renderWizardStatusOnly();
+      }, 300);
+      if (window._guideWatch) clearInterval(window._guideWatch);
+      window._guideWatch = setInterval(function() {
+        const modal = document.getElementById('wizardModal');
+        if (!modal || modal.classList.contains('hidden')) {
+          clearInterval(window._guideWatch); window._guideWatch = null; return;
+        }
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA')) {
+          renderWizardStatusOnly();
+          return;
+        }
+        renderWizardStatusOnly();
+      }, 1500);
+    }
+    function closeWizard() {
+      const m = document.getElementById('wizardModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      const fab = document.getElementById('guideFab');
+      if (fab) fab.classList.remove('hidden');
+      document.querySelectorAll('.guide-ring').forEach(n => n.classList.remove('guide-ring', 'ring-2', 'ring-amber-500', 'ring-emerald-500'));
+      if (window._guideWatch) { clearInterval(window._guideWatch); window._guideWatch = null; }
+      try { localStorage.setItem('eb_wizard_seen', '1'); } catch (e) {}
+    }
+    function wizardGoToSection(tab) {
+      const details = document.getElementById('tab-' + tab);
+      if (details) { details.open = true; try { details.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+      const link = document.querySelector('a[data-tab="' + tab + '"]');
+      if (link) try { link.click(); } catch (e) {}
+    }
+    function wizardFocusField(id) {
+      const el = document.getElementById(id);
+      if (el) guideReveal(el);
+    }
+
+    function renderWizard() {
+      const lang = currentLang || 'en';
+      document.getElementById('wizardTitle').textContent = lang === 'am' ? 'መመሪያ' : 'Smart Guide';
+      document.getElementById('wizardBody').textContent = (lang === 'am'
+        ? 'አንድ በአንድ መስክ። ቀጣይ = ቀጣዩ መስክ (አይዘልልም)። ቀዳሚ = ወደ ኋላ። እርስዎ እስከሚጫኑ ድረስ ይጠብቃል።'
+        : 'One field at a time in order. Next = the very next field (no skipping). Previous = go back. Waits until you press Next.');
+      const list = guideOrderedAll();
+      const lab = document.getElementById('wizardStepLabel');
+      if (lab) {
+        lab.textContent = (lang === 'am' ? 'መስክ ' : 'Field ') + (list.length ? (guideFieldIndex + 1) + ' / ' + list.length : '0');
+      }
+      const nb = document.getElementById('wizardNextBtn');
+      const pb = document.getElementById('wizardPrevBtn');
+      if (nb) {
+        nb.textContent = (guideFieldIndex >= list.length - 1)
+          ? (lang === 'am' ? 'ጨርስ' : 'Finish')
+          : (lang === 'am' ? 'ቀጣይ →' : 'Next →');
+      }
+      if (pb) {
+        pb.textContent = lang === 'am' ? '← ቀዳሚ' : '← Previous';
+        pb.style.visibility = 'visible';
+      }
+      document.getElementById('wizardDots').innerHTML = '';
+      renderWizardStatusOnly();
+    }
+
+    function wizardNext() {
+      const list = guideOrderedAll();
+      if (!list.length) { closeWizard(); return; }
+      // Exactly +1 in the full ordered list — never skip
+      if (guideFieldIndex >= list.length - 1) {
+        closeWizard();
+        return;
+      }
+      guideFieldIndex += 1;
+      guideShowCurrentField();
+      renderWizard();
+    }
+
+    function wizardPrev() {
+      const list = guideOrderedAll();
+      if (!list.length) return;
+      // Exactly -1 — never skip
+      if (guideFieldIndex > 0) guideFieldIndex -= 1;
+      guideShowCurrentField();
+      renderWizard();
+    }
+
+const HELP_BY_LANG = {
       en: {
         title: 'How to use EthioBuild',
         startWizard: 'Start guided wizard',
