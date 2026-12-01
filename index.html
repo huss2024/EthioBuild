@@ -1052,109 +1052,6 @@
               <!-- ===== SLAB PANELS (separate from columns/beams) ===== -->
               <div 
               
-              <!-- ROOF TRUSS — independent collapsible -->
-              <details id="trussSection" class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
-                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100 select-none" onclick="event.stopPropagation();">
-                  <span class="text-blue-600 text-xs collapse-arrow">▼</span> Roof truss &amp; purlins <span class="font-normal text-xs text-gray-500">(optional)</span>
-                </summary>
-                <div class="px-3 pb-3 text-xs space-y-2 border-t border-slate-100 dark:border-slate-800">
-                  <p class="text-gray-500 pt-2">Only for timber/steel truss roofs. Skip if RC deck. Enter plan area of trusses, purlin run length, and plates/bolts — or use Auto-fill after choosing type.</p>
-                  <div class="grid sm:grid-cols-3 gap-2">
-                    <div>
-                      <label class="text-gray-500">Truss type</label>
-                      <select id="specTruss" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                        <option value="none">None / RC deck</option>
-                        <option value="timber">Timber truss</option>
-                        <option value="steel_light">Steel light truss (short span)</option>
-                        <option value="steel_heavy" selected>Steel truss (medium/long span)</option>
-                        <option value="space_frame">Space frame / lattice</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label class="text-gray-500">Typical span (m)</label>
-                      <input id="trussSpan" type="number" step="0.5" value="8" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
-                    </div>
-                    <div>
-                      <label class="text-gray-500">Purlin type</label>
-                      <select id="specPurlin" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                        <option value="timber">Timber purlin</option>
-                        <option value="steel" selected>Steel purlin (Z/C)</option>
-                        <option value="none">None</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="grid sm:grid-cols-3 gap-2">
-                    <div><label class="text-gray-500">Truss structure qty (m² plan)</label><input id="to_truss" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">Purlins (m run)</label><input id="to_purlin" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">Plates / bolts (kg)</label><input id="to_truss_fixings" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                  </div>
-                  <p class="text-[10px] text-gray-500">These quantities go to BOQ on Generate. Auto-fill can estimate from GFA when a truss type is selected.</p>
-                </div>
-              </details>
-
-              <!-- STEEL STRUCTURE — separate from truss -->
-              <details id="steelSection" class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
-                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100 select-none" onclick="event.stopPropagation();">
-                  <span class="text-blue-600 text-xs collapse-arrow">▼</span> Steel structure — RHS / SHS / CHS / angles <span class="font-normal text-xs text-gray-500">(optional)</span>
-                </summary>
-                <div class="px-3 pb-3 text-xs space-y-2 border-t border-slate-100 dark:border-slate-800">
-                  <p class="text-gray-500 pt-2">Enter <strong>shape + dimensions + thickness + length</strong>. App calculates kg/m and weight. Separate from roof truss above.</p>
-                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                    <div>
-                      <label class="text-gray-500">Section type</label>
-                      <select id="specSteelSection" onchange="onSteelTypeChange()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                        <option value="rhs">RHS (rectangular tube)</option>
-                        <option value="shs">SHS (square tube)</option>
-                        <option value="chs">CHS (circular / pipe)</option>
-                        <option value="angle">Angle L (equal)</option>
-                        <option value="ibeam">I-beam / UB (approx)</option>
-                        <option value="channel">Channel C/U (approx)</option>
-                      </select>
-                    </div>
-                    <div id="steelDimAWrap">
-                      <label class="text-gray-500" id="steelDimALabel">Height H (mm)</label>
-                      <input id="steelDimA" type="number" step="1" min="10" value="150" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
-                    </div>
-                    <div id="steelDimBWrap">
-                      <label class="text-gray-500" id="steelDimBLabel">Width B (mm)</label>
-                      <input id="steelDimB" type="number" step="1" min="10" value="100" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
-                    </div>
-                    <div>
-                      <label class="text-gray-500" id="steelThkLabel">Thickness t (mm)</label>
-                      <input id="steelThk" type="number" step="0.1" min="0.3" value="5" title="Allows under 1 mm" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
-                    </div>
-                    <div>
-                      <label class="text-gray-500">Length of this member (m)</label>
-                      <input id="steelLenM" type="number" step="0.1" min="0" value="0" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
-                    </div>
-                    <div>
-                      <label class="text-gray-500">Nos (same size)</label>
-                      <input id="steelNos" type="number" step="1" min="1" value="1" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
-                    </div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-3 p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm">
-                    <span>Calculated: <strong id="steelKgmOut">—</strong> kg/m</span>
-                    <span>This entry: <strong id="steelWtOut">0</strong> kg</span>
-                    <span class="text-gray-500 text-[10px]" id="steelSizeOut"></span>
-                  </div>
-                  <button type="button" onclick="addSteelFromSize()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-medium">+ Add steel members to takeoff totals</button>
-                  <p class="text-[10px] text-gray-500 font-medium mt-1">Running steel totals → Generate BOQ</p>
-                  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                    <div><label class="text-gray-500">RHS total (kg)</label><input id="to_steel_rhs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">SHS total (kg)</label><input id="to_steel_shs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">CHS / pipe total (kg)</label><input id="to_steel_chs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">Angles total (kg)</label><input id="to_steel_angle" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">I-beam / UB (kg)</label><input id="to_steel_ibeam" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">Channel (kg)</label><input id="to_steel_channel" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">Plates (kg)</label><input id="to_steel_plate" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                    <div><label class="text-gray-500">Bolts (kg)</label><input id="to_steel_bolt" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
-                  </div>
-                </div>
-              </details>
-
-
-
-
               <details id="slabPanelsSection" class="section-collapse mt-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20">
                 <summary class="cursor-pointer list-none px-3 py-2 flex items-center gap-2">
                   <span class="text-emerald-700 dark:text-emerald-300 text-xs collapse-arrow">▼</span>
@@ -1444,6 +1341,110 @@
               </div>
               </div>
             </details>
+
+              <!-- spacing: concrete/slab works above · steel/truss below -->
+              <div class="my-6 border-t-2 border-dashed border-slate-300 dark:border-slate-600" aria-hidden="true"></div>
+              <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2 px-1">Steel &amp; roof structure (optional — different from concrete slab works above)</p>
+
+<!-- ROOF TRUSS — independent collapsible -->
+              <details id="trussSection" class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
+                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100 select-none" onclick="event.stopPropagation();">
+                  <span class="text-blue-600 text-xs collapse-arrow">▼</span> Roof truss &amp; purlins <span class="font-normal text-xs text-gray-500">(optional)</span>
+                </summary>
+                <div class="px-3 pb-3 text-xs space-y-2 border-t border-slate-100 dark:border-slate-800">
+                  <p class="text-gray-500 pt-2">Only for timber/steel truss roofs. Skip if RC deck. Enter plan area of trusses, purlin run length, and plates/bolts — or use Auto-fill after choosing type.</p>
+                  <div class="grid sm:grid-cols-3 gap-2">
+                    <div>
+                      <label class="text-gray-500">Truss type</label>
+                      <select id="specTruss" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                        <option value="none">None / RC deck</option>
+                        <option value="timber">Timber truss</option>
+                        <option value="steel_light">Steel light truss (short span)</option>
+                        <option value="steel_heavy" selected>Steel truss (medium/long span)</option>
+                        <option value="space_frame">Space frame / lattice</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Typical span (m)</label>
+                      <input id="trussSpan" type="number" step="0.5" value="8" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Purlin type</label>
+                      <select id="specPurlin" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                        <option value="timber">Timber purlin</option>
+                        <option value="steel" selected>Steel purlin (Z/C)</option>
+                        <option value="none">None</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid sm:grid-cols-3 gap-2">
+                    <div><label class="text-gray-500">Truss structure qty (m² plan)</label><input id="to_truss" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Purlins (m run)</label><input id="to_purlin" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Plates / bolts (kg)</label><input id="to_truss_fixings" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                  </div>
+                  <p class="text-[10px] text-gray-500">These quantities go to BOQ on Generate. Auto-fill can estimate from GFA when a truss type is selected.</p>
+                </div>
+              </details>
+
+              <!-- STEEL STRUCTURE — separate from truss -->
+              <details id="steelSection" class="section-collapse mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-900">
+                <summary class="cursor-pointer list-none px-3 py-2 font-semibold text-sm text-slate-800 dark:text-slate-100 select-none" onclick="event.stopPropagation();">
+                  <span class="text-blue-600 text-xs collapse-arrow">▼</span> Steel structure — RHS / SHS / CHS / angles <span class="font-normal text-xs text-gray-500">(optional)</span>
+                </summary>
+                <div class="px-3 pb-3 text-xs space-y-2 border-t border-slate-100 dark:border-slate-800">
+                  <p class="text-gray-500 pt-2">Enter <strong>shape + dimensions + thickness + length</strong>. App calculates kg/m and weight. Separate from roof truss above.</p>
+                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    <div>
+                      <label class="text-gray-500">Section type</label>
+                      <select id="specSteelSection" onchange="onSteelTypeChange()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                        <option value="rhs">RHS (rectangular tube)</option>
+                        <option value="shs">SHS (square tube)</option>
+                        <option value="chs">CHS (circular / pipe)</option>
+                        <option value="angle">Angle L (equal)</option>
+                        <option value="ibeam">I-beam / UB (approx)</option>
+                        <option value="channel">Channel C/U (approx)</option>
+                      </select>
+                    </div>
+                    <div id="steelDimAWrap">
+                      <label class="text-gray-500" id="steelDimALabel">Height H (mm)</label>
+                      <input id="steelDimA" type="number" step="1" min="10" value="150" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div id="steelDimBWrap">
+                      <label class="text-gray-500" id="steelDimBLabel">Width B (mm)</label>
+                      <input id="steelDimB" type="number" step="1" min="10" value="100" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div>
+                      <label class="text-gray-500" id="steelThkLabel">Thickness t (mm)</label>
+                      <input id="steelThk" type="number" step="0.1" min="0.3" value="5" title="Allows under 1 mm" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Length of this member (m)</label>
+                      <input id="steelLenM" type="number" step="0.1" min="0" value="0" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                    <div>
+                      <label class="text-gray-500">Nos (same size)</label>
+                      <input id="steelNos" type="number" step="1" min="1" value="1" oninput="calcSteelKgm()" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" />
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm">
+                    <span>Calculated: <strong id="steelKgmOut">—</strong> kg/m</span>
+                    <span>This entry: <strong id="steelWtOut">0</strong> kg</span>
+                    <span class="text-gray-500 text-[10px]" id="steelSizeOut"></span>
+                  </div>
+                  <button type="button" onclick="addSteelFromSize()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-medium">+ Add steel members to takeoff totals</button>
+                  <p class="text-[10px] text-gray-500 font-medium mt-1">Running steel totals → Generate BOQ</p>
+                  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <div><label class="text-gray-500">RHS total (kg)</label><input id="to_steel_rhs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">SHS total (kg)</label><input id="to_steel_shs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">CHS / pipe total (kg)</label><input id="to_steel_chs" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Angles total (kg)</label><input id="to_steel_angle" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">I-beam / UB (kg)</label><input id="to_steel_ibeam" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Channel (kg)</label><input id="to_steel_channel" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Plates (kg)</label><input id="to_steel_plate" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                    <div><label class="text-gray-500">Bolts (kg)</label><input id="to_steel_bolt" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800" /></div>
+                  </div>
+                </div>
+              </details>
 
               
               Total scheduled rebar: <strong id="rebarScheduleTotal">0</strong> kg (<span id="rebarScheduleTonne">0</span> t) — includes <strong>main bars + stirrups/links</strong> (from Ø, spacing and member size). Ethiopian practice: often S-300 for ≤Ø12, S-400 for &gt;Ø12; S-500 for high-strength — adjust grade per row. Columns, beams, strap beams, pads and combined footings use closed stirrups; piles use spiral/rings.</p>
