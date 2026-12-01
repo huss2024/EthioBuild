@@ -2363,10 +2363,10 @@
   <button type="button" id="guideFab" onclick="startWizard()" class="no-print fixed bottom-20 right-4 z-[99980] px-3 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg flex items-center gap-1.5" title="Step-by-step guide">
     <span aria-hidden="true">🧭</span> Guide
   </button>
-  <div id="wizardModal" class="no-print hidden fixed bottom-20 right-4 z-[99985] w-[min(100vw-1.5rem,22rem)] max-h-[min(70vh,28rem)] flex flex-col rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-gray-900 overflow-hidden" style="touch-action:none;">
-    <div id="wizardDragHandle" class="px-3 py-2 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-blue-600 text-white cursor-move select-none" title="Drag to move">
-      <h2 class="font-semibold text-sm flex items-center gap-1.5" id="wizardTitle"><span class="opacity-80 text-xs" aria-hidden="true">⋮⋮</span> Guide</h2>
-      <button type="button" onclick="closeWizard()" class="text-xl leading-none opacity-90 hover:opacity-100 px-1" title="Close guide">&times;</button>
+  <div id="wizardModal" class="no-print hidden fixed z-[99985] w-[min(100vw-1.5rem,22rem)] max-h-[min(70vh,28rem)] flex-col rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-gray-900 overflow-hidden" style="bottom:5rem;right:1rem;left:auto;top:auto;touch-action:none;">
+    <div id="wizardDragHandle" class="px-3 py-2.5 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-blue-600 text-white cursor-grab active:cursor-grabbing select-none" title="Drag to move anywhere" style="touch-action:none;">
+      <h2 class="font-semibold text-sm flex items-center gap-1.5 pointer-events-none" id="wizardTitle"><span class="opacity-90" aria-hidden="true">⠿</span> <span id="wizardTitleText">Guide</span> <span class="text-[10px] font-normal opacity-80">(drag me)</span></h2>
+      <button type="button" id="wizardCloseBtn" onclick="closeWizard()" class="text-xl leading-none opacity-90 hover:opacity-100 px-2 py-0.5 rounded hover:bg-blue-700" title="Close guide">&times;</button>
     </div>
     <div class="p-3 overflow-y-auto flex-1">
       <p class="text-[11px] text-blue-600 dark:text-blue-400 font-medium mb-1" id="wizardStepLabel"></p>
@@ -4342,6 +4342,14 @@
     }
 
     function suggestSpecsForBuildingType() {
+      try {
+        if (document.getElementById('wizardModal') &&
+            !document.getElementById('wizardModal').classList.contains('hidden')) {
+          guideFieldIndex = 0;
+          if (typeof renderWizard === 'function') renderWizard();
+          if (typeof guideShowCurrentField === 'function') setTimeout(guideShowCurrentField, 250);
+        }
+      } catch (e) {}
       const t = document.getElementById('projType')?.value || '';
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
       if (t === 'hospital') {
@@ -5868,6 +5876,7 @@
     }
     function guidePriority(el) {
       const id = (el.id || '').toLowerCase();
+      const sec = guideSectionOf(el).toLowerCase();
       if (id === 'projname') return 10;
       if (id === 'projclient') return 15;
       if (id === 'projcity') return 20;
@@ -5881,13 +5890,26 @@
       if (id.indexOf('seismic') >= 0) return 46;
       if (id.indexOf('wind') >= 0) return 47;
       if (id.indexOf('spec') === 0) return 55;
+      // Reinforcement schedule table inputs
+      if (el.closest && (el.closest('#rebarScheduleBody') || el.closest('#slabRebarBody'))) return 58;
+      if (/reinforcement|structural member|rebar schedule|slab rebar/.test(sec)) return 58;
+      // Quantity takeoff
       if (id.indexOf('to_') === 0) {
-        if (/excavation|backfill|found|column|beam|slab|hardcore/.test(id)) return 70;
-        return 85;
+        if (/excavation|backfill|found|column|beam|slab|hardcore|formwork|rebar|cart/.test(id)) return 70;
+        if (/finish|paint|tile|door|window|roof|plaster/.test(id)) return 78;
+        return 82;
       }
-      return 100;
+      if (sec.indexOf('takeoff') >= 0 || sec.indexOf('quantity') >= 0) return 80;
+      // Rates / resources
+      if (sec.indexOf('rate') >= 0 || sec.indexOf('resource') >= 0) return 95;
+      if (id.indexOf('rate') >= 0 || id.indexOf('price') >= 0 || id.indexOf('resource') >= 0) return 95;
+      if (sec.indexOf('boq') >= 0 || sec.indexOf('bill') >= 0) return 105;
+      if (sec.indexOf('summary') >= 0) return 110;
+      if (sec.indexOf('export') >= 0) return 115;
+      return 120;
     }
-    function guideScanAllFields() {
+
+function guideScanAllFields() {
       const nodes = document.querySelectorAll('input, select, textarea');
       const list = [];
       nodes.forEach(el => {
@@ -5930,20 +5952,126 @@
         if (p.tagName === 'DETAILS') p.open = true;
         p = p.parentElement;
       }
+      // If target is a details element, open it
+      if (el.tagName === 'DETAILS') el.open = true;
+      if (el.tagName === 'SUMMARY') {
+        const d = el.closest('details');
+        if (d) d.open = true;
+      }
       try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { el.scrollIntoView(true); } catch (e2) {} }
       document.querySelectorAll('.guide-ring').forEach(n => {
         n.classList.remove('guide-ring', 'ring-2', 'ring-amber-500', 'ring-emerald-500');
       });
       el.classList.add('guide-ring', 'ring-2', 'ring-amber-500');
       try { el.focus({ preventScroll: true }); } catch (e) {}
+      // Mark action step as visited so progress can move on
+      try {
+        if (el.dataset) el.dataset.guideDone = '1';
+        if (el.tagName === 'SUMMARY' && el.parentElement && el.parentElement.dataset)
+          el.parentElement.dataset.guideDone = '1';
+      } catch (e) {}
     }
     let guideFieldIndex = 0;
     
     /** All core fields in fixed order (priority then DOM) — walk one-by-one, never skip */
-    function guideOrderedAll() {
-      const all = guideScanAllFields().filter(f => f.priority <= 90);
-      // Stable order: priority, then position in document
-      all.sort((a, b) => {
+    
+    function guideBuildingType() {
+      return (document.getElementById('projType')?.value || 'residential_villa').toLowerCase();
+    }
+
+    /** Drop fields that do not apply to the selected building type (saves time). */
+    function guideIsRelevantField(item) {
+      const type = guideBuildingType();
+      const id = (item.id || '').toLowerCase();
+      const label = (item.label || '').toLowerCase();
+      const sec = (item.section || '').toLowerCase();
+      const blob = id + ' ' + label + ' ' + sec;
+
+      const isHospital = type === 'hospital';
+      const isHotel = type === 'hotel';
+      const isSchool = type === 'school';
+      const isIndustrial = type === 'industrial' || type === 'warehouse' || type.indexOf('industrial') >= 0 || type.indexOf('warehouse') >= 0;
+      const isResidential = type.indexOf('residential') >= 0 || type === 'residential_villa' || type === 'residential_apt';
+      const isOffice = type.indexOf('office') >= 0 || type.indexOf('commercial') >= 0;
+      const isMixed = type === 'mixed';
+
+      // --- Hospital / clinic only ---
+      if (/hospital|clinic|theatre|theater|\bot\b|icu|radiolog|ward|medical_gas|nurse|ambulance|steril|ot_room|to_ot|to_icu|to_ward/.test(blob)) {
+        return isHospital;
+      }
+      // --- Hotel only (mostly) ---
+      if (/hotel|guest.?room|banquet|laundry_hotel|spa_pool_hotel/.test(blob) && !/hospital/.test(blob)) {
+        return isHotel || isMixed;
+      }
+      // --- School only ---
+      if (/classroom|laboratory_school|lecture|blackboard|school_lab/.test(blob)) {
+        return isSchool || isMixed;
+      }
+      // --- Industrial / warehouse ---
+      if (/crane|gantry|loading.?dock|rack|industrial|factory|workshop|heavy.?machine|to_crane|mezzanine_ind/.test(blob)) {
+        return isIndustrial || isMixed;
+      }
+      // --- Lifts: skip for simple G+0 villa / small warehouse sometimes - keep for multi-storey
+      if (/to_lift|elevator|lift_passenger|lift_hospital|lift_freight/.test(blob)) {
+        if (isHospital) return true;
+        if (isResidential) {
+          const floors = parseInt(document.getElementById('projFloors')?.value, 10) || 0;
+          return floors >= 3; // G+3+ often need lift
+        }
+        if (isIndustrial && /freight|cargo|goods/.test(blob)) return true;
+        if (isIndustrial && /passenger/.test(blob)) {
+          const floors = parseInt(document.getElementById('projFloors')?.value, 10) || 0;
+          return floors >= 2;
+        }
+        return !isIndustrial; // office/hotel/school keep lifts
+      }
+      // Escalator: mall / large commercial / mixed
+      if (/escalator|to_escalator/.test(blob)) {
+        return type.indexOf('retail') >= 0 || type.indexOf('mall') >= 0 || isMixed || type.indexOf('commercial') >= 0;
+      }
+      // Pool / landscape heavy: hotel, villa, mixed — not industrial factory
+      if (/to_pool|swimming.?pool/.test(blob)) {
+        return isResidential || isHotel || isMixed || type.indexOf('office') >= 0;
+      }
+      // Generator: keep for hospital, hotel, industrial, large — optional for small villa but leave available if filled; guide can skip if zero-only optional
+      if (/to_generator|generator|solar/.test(blob)) {
+        if (isHospital || isHotel || isIndustrial || isSchool) return true;
+        // villa/apt: only if user already entered qty > 0
+        const el = item.el;
+        if (el && parseFloat(el.value) > 0) return true;
+        return false; // skip empty generator for simple residential
+      }
+      // Steel structure / truss: more relevant for warehouse/industrial/steel frame
+      if (/to_steel|to_truss|to_purlin|truss|rhs|chs|purlin/.test(blob)) {
+        const struct = (document.getElementById('projStructure')?.value || '').toLowerCase();
+        if (struct.indexOf('steel') >= 0 || struct.indexOf('hybrid') >= 0) return true;
+        if (isIndustrial) return true;
+        // RC residential: skip empty steel/truss
+        const el = item.el;
+        if (el && parseFloat(el.value) > 0) return true;
+        return false;
+      }
+      // Rebar schedule & structural members — always relevant for RC / hybrid
+      if (/rebar|reinforcement|stirrup|structural member|column|beam|pad footing|raft|pile/.test(blob)) {
+        const struct = (document.getElementById('projStructure')?.value || 'rc').toLowerCase();
+        if (struct.indexOf('steel') >= 0 && struct.indexOf('rc') < 0 && struct.indexOf('hybrid') < 0) {
+          // pure steel frame: rebar optional
+          return true; // still show once as optional checkpoint
+        }
+        return true;
+      }
+      // Always keep core setup, floor areas, foundation, main structure takeoff
+      return true;
+    }
+
+function guideOrderedAll() {
+      // Include setup + takeoff + rates (priority <= 100), then action checkpoints
+      const fields = guideScanAllFields()
+        .filter(f => f.priority <= 100)
+        .filter(f => {
+          try { return guideIsRelevantField(f); } catch (e) { return true; }
+        });
+      fields.sort((a, b) => {
         if (a.priority !== b.priority) return a.priority - b.priority;
         try {
           const pos = a.el.compareDocumentPosition(b.el);
@@ -5952,9 +6080,109 @@
         } catch (e) {}
         return 0;
       });
-      return all;
+
+      // Synthetic end-of-flow steps (buttons / sections) so guide continues past Takeoff
+      const actions = [];
+      const addAction = (sel, label, section, priority) => {
+        let el = null;
+        try {
+          el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+        } catch (e) { el = null; }
+        if (!el) {
+          // create a soft anchor on the section summary if button missing
+          return;
+        }
+        actions.push({
+          el: el,
+          id: el.id || ('action_' + priority),
+          label: label,
+          section: section,
+          filled: !!(el.dataset && el.dataset.guideDone === '1'),
+          priority: priority,
+          isAction: true
+        });
+      };
+
+      // Reinforcement schedule (before takeoff) — always offer this checkpoint
+      // Prefer the real summary that contains the rebar title
+      try {
+        const sums = document.querySelectorAll('details.section-collapse summary, details summary');
+        let rebarSum = null;
+        sums.forEach(s => {
+          const t = (s.textContent || '').toLowerCase();
+          if (t.indexOf('reinforcement') >= 0 && t.indexOf('structural') >= 0) rebarSum = s;
+        });
+        if (rebarSum) {
+          // replace last action if it was the weak selector — push dedicated
+          actions.push({
+            el: rebarSum,
+            id: 'action_rebar_section',
+            label: 'Reinforcement schedule & structural members — open and add Column / Beam / Pad / Raft / Pile (optional if you only use Auto-fill takeoff)',
+            section: 'Reinforcement schedule & structural members',
+            filled: (typeof rebarSchedule !== 'undefined' && rebarSchedule.length > 0),
+            priority: 59,
+            isAction: true
+          });
+        }
+      } catch (e) {}
+
+      // Generate BOQ button
+      addAction(
+        'button[onclick*="generateFromTakeoff"]',
+        'Generate BOQ from Takeoff (click when quantities ready)',
+        '2. Quantity Takeoff → Generate BOQ',
+        102
+      );
+      // Rates section
+      addAction(
+        '#tab-rates summary, #tab-rates',
+        'Open 3. Resources & Rates (review/adjust prices)',
+        '3. Resources & Rates',
+        104
+      );
+      // BOQ section
+      addAction(
+        '#tab-boq summary, #tab-boq',
+        'Open 4. Bill of Quantities (review items)',
+        '4. Bill of Quantities',
+        106
+      );
+      // Summary
+      addAction(
+        '#tab-summary summary, #tab-summary',
+        'Open 5. Cost Summary & Charts',
+        '5. Cost Summary',
+        108
+      );
+      // Export
+      addAction(
+        '#tab-export summary, #tab-export, button[onclick*="export"], button[onclick*="Export"]',
+        'Export professional Excel when ready',
+        'Export',
+        110
+      );
+
+      // Mark Generate as "filled" if BOQ already has items
+      actions.forEach(a => {
+        if (a.priority === 102 && typeof boqItems !== 'undefined' && boqItems.length > 0) {
+          a.filled = true;
+        }
+      });
+
+      const combined = fields.concat(actions);
+      // de-dupe by element
+      const seen = new Set();
+      const unique = [];
+      combined.forEach(f => {
+        const key = f.el || f.id;
+        if (seen.has(key)) return;
+        seen.add(key);
+        unique.push(f);
+      });
+      return unique.sort((a, b) => a.priority - b.priority);
     }
-    function guideOrderedEmpty() {
+
+function guideOrderedEmpty() {
       return guideOrderedAll().filter(f => !f.filled);
     }
     function guideShowCurrentField() {
@@ -5978,8 +6206,10 @@
       const lang = currentLang || 'en';
       const filled = list.filter(f => f.filled).length;
       const pct = list.length ? Math.round(100 * filled / list.length) : 0;
-      if (lang === 'am') return 'ተሞልቷል ' + filled + '/' + list.length + ' (' + pct + '%) · መስክ ' + (guideFieldIndex + 1) + '/' + list.length;
-      return 'Filled ' + filled + '/' + list.length + ' (' + pct + '%) · Field ' + (guideFieldIndex + 1) + ' of ' + list.length;
+      const type = guideBuildingType();
+      const typeShort = type.replace(/_/g, ' ');
+      if (lang === 'am') return 'ዓይነት: ' + typeShort + ' · ተሞልቷል ' + filled + '/' + list.length + ' (' + pct + '%) · መስክ ' + (guideFieldIndex + 1) + '/' + list.length;
+      return 'Type: ' + typeShort + ' · Filled ' + filled + '/' + list.length + ' (' + pct + '%) · Field ' + (guideFieldIndex + 1) + ' of ' + list.length;
     }
     function guideDetectProgress() {
       const name = (document.getElementById('projName')?.value || '').trim();
@@ -6035,54 +6265,83 @@
     }
 
     
+    
     function makeGuideDraggable() {
       const panel = document.getElementById('wizardModal');
       const handle = document.getElementById('wizardDragHandle');
       if (!panel || !handle) return;
-      if (handle.dataset.dragBound === '1') return;
-      handle.dataset.dragBound = '1';
+
+      // Always rebind cleanly
+      if (panel._guideDragCleanup) {
+        try { panel._guideDragCleanup(); } catch (e) {}
+      }
+
       let dragging = false;
       let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
       const onDown = (e) => {
-        if (e.target && e.target.closest('button')) return;
+        if (e.button != null && e.button !== 0) return;
+        if (e.target && (e.target.id === 'wizardCloseBtn' || e.target.closest('#wizardCloseBtn'))) return;
         dragging = true;
         const rect = panel.getBoundingClientRect();
+        // Free positioning: drop bottom/right anchoring
+        panel.style.position = 'fixed';
         panel.style.left = rect.left + 'px';
         panel.style.top = rect.top + 'px';
         panel.style.right = 'auto';
         panel.style.bottom = 'auto';
-        startX = (e.touches ? e.touches[0].clientX : e.clientX);
-        startY = (e.touches ? e.touches[0].clientY : e.clientY);
+        panel.style.margin = '0';
+        startX = e.clientX;
+        startY = e.clientY;
         origLeft = rect.left;
         origTop = rect.top;
+        handle.style.cursor = 'grabbing';
+        try { handle.setPointerCapture(e.pointerId); } catch (err) {}
         e.preventDefault();
+        e.stopPropagation();
       };
       const onMove = (e) => {
         if (!dragging) return;
-        const x = (e.touches ? e.touches[0].clientX : e.clientX);
-        const y = (e.touches ? e.touches[0].clientY : e.clientY);
-        let nl = origLeft + (x - startX);
-        let nt = origTop + (y - startY);
-        const w = panel.offsetWidth || 280;
-        const h = panel.offsetHeight || 200;
-        nl = Math.max(0, Math.min(nl, window.innerWidth - Math.min(w, 60)));
-        nt = Math.max(0, Math.min(nt, window.innerHeight - Math.min(h, 40)));
+        let nl = origLeft + (e.clientX - startX);
+        let nt = origTop + (e.clientY - startY);
+        const w = panel.offsetWidth || 300;
+        const h = panel.offsetHeight || 220;
+        nl = Math.max(0, Math.min(nl, window.innerWidth - Math.min(w, 48)));
+        nt = Math.max(0, Math.min(nt, window.innerHeight - Math.min(h, 48)));
         panel.style.left = nl + 'px';
         panel.style.top = nt + 'px';
+        e.preventDefault();
       };
-      const onUp = () => { dragging = false; };
+      const onUp = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        handle.style.cursor = 'grab';
+        try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+      };
 
-      handle.addEventListener('mousedown', onDown);
-      handle.addEventListener('touchstart', onDown, { passive: false });
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('touchmove', onMove, { passive: false });
-      window.addEventListener('mouseup', onUp);
-      window.addEventListener('touchend', onUp);
+      handle.addEventListener('pointerdown', onDown);
+      handle.addEventListener('pointermove', onMove);
+      handle.addEventListener('pointerup', onUp);
+      handle.addEventListener('pointercancel', onUp);
+      // Fallback mouse (older browsers)
+      handle.addEventListener('mousedown', function(e) {
+        if (window.PointerEvent) return; // pointer path handles it
+        onDown(e);
+        const mm = (ev) => onMove(ev);
+        const mu = (ev) => { onUp(ev); window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
+        window.addEventListener('mousemove', mm);
+        window.addEventListener('mouseup', mu);
+      });
+
+      panel._guideDragCleanup = function() {
+        handle.removeEventListener('pointerdown', onDown);
+        handle.removeEventListener('pointermove', onMove);
+        handle.removeEventListener('pointerup', onUp);
+        handle.removeEventListener('pointercancel', onUp);
+      };
     }
 
-
-    function startWizard() {
+function startWizard() {
       guideFieldIndex = 0;
       window._guideUserTyping = false;
       const m = document.getElementById('wizardModal');
@@ -6136,7 +6395,8 @@
 
     function renderWizard() {
       const lang = currentLang || 'en';
-      document.getElementById('wizardTitle').textContent = lang === 'am' ? 'መመሪያ' : 'Smart Guide';
+      const _wt = document.getElementById('wizardTitleText') || document.getElementById('wizardTitle');
+      if (_wt) _wt.textContent = lang === 'am' ? 'መመሪያ' : 'Smart Guide';
       document.getElementById('wizardBody').textContent = (lang === 'am'
         ? 'አንድ በአንድ መስክ። ቀጣይ = ቀጣዩ መስክ (አይዘልልም)። ቀዳሚ = ወደ ኋላ። እርስዎ እስከሚጫኑ ድረስ ይጠብቃል።'
         : 'One field at a time in order. Next = the very next field (no skipping). Previous = go back. Waits until you press Next.');
