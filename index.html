@@ -2366,7 +2366,8 @@
         <button onclick="closeWizard()" class="text-2xl text-gray-400">&times;</button>
       </div>
       <div class="p-5">
-        <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed min-h-[80px]" id="wizardBody"></p>
+        <p class="text-xs text-blue-600 dark:text-blue-400 font-medium mb-2" id="wizardStepLabel"></p>
+        <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed min-h-[100px]" id="wizardBody"></p>
         <div class="flex gap-1 mt-4 mb-2" id="wizardDots"></div>
         <div class="flex gap-2 mt-4">
           <button type="button" onclick="wizardPrev()" id="wizardPrevBtn" class="px-4 py-2 text-sm rounded-xl bg-gray-100 dark:bg-gray-800">Back</button>
@@ -2379,10 +2380,13 @@
   <div id="helpModal" class="fixed inset-0 z-[150] bg-black/60 hidden items-center justify-center p-4 no-print">
     <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
       <div class="p-5 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center sticky top-0 bg-white dark:bg-gray-900">
-        <h2 class="font-bold text-lg">How to use EthioBuild</h2>
+        <h2 class="font-bold text-lg" id="helpTitle">How to use EthioBuild</h2>
         <button onclick="closeHelp()" class="text-2xl text-gray-400 hover:text-gray-600">&times;</button>
       </div>
       <div class="p-5 space-y-5 text-sm leading-relaxed">
+        <div id="helpDynamic"></div>
+        <div id="helpStaticLegacy" class="hidden">
+
 
         <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 mb-1">
           <button type="button" onclick="closeHelp(); startWizard();" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">Start guided wizard</button>
@@ -2469,7 +2473,8 @@
           </ul>
         </div>
 
-        <button onclick="closeHelp()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium">Got it</button>
+        </div><!-- end helpStaticLegacy -->
+        <button onclick="closeHelp()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium" id="helpGotIt">Got it</button>
       </div>
     </div>
   </div>
@@ -5322,6 +5327,12 @@
     function setLanguage(lang) {
       currentLang = lang || 'en';
       localStorage.setItem('eb_lang', currentLang);
+      try {
+        if (typeof renderHelpContent === 'function' && document.getElementById('helpModal') && !document.getElementById('helpModal').classList.contains('hidden'))
+          renderHelpContent();
+        if (typeof renderWizard === 'function' && document.getElementById('wizardModal') && !document.getElementById('wizardModal').classList.contains('hidden'))
+          renderWizard();
+      } catch (e) {}
       const t = I18N[currentLang] || I18N.en;
       const setTxt = (sel, key) => {
         document.querySelectorAll(sel).forEach(el => {
@@ -5737,20 +5748,52 @@
       }
     }
     
-    const WIZARD_STEPS = [
-      { title: 'Welcome to EthioBuild', body: 'Ethiopian consultant/contractor-style estimating: multi-building projects, depth-banded excavation, rebar, steel, trusses, takeoff, rates, BOQ and professional Excel. Explore free — pay only when you Export.', tab: 'setup' },
-      { title: '1. Buildings first', body: 'Open 1. Project Setup → Buildings. Add each block. Set ACTIVE building — takeoff and rebar apply to that building only.', tab: 'setup' },
-      { title: '2. Project info', body: 'Type, floor areas (GFA), foundation (pad / trench masonry / mat / pile), soil, seismic, wind. G+0 warehouse can use trench masonry without RC pads.', tab: 'setup' },
-      { title: '3. Specs & finishes', body: 'Doors and windows: list size or custom W×H mm. Roof CGI/EGA gauges. Internal and external finishes separately. Optional blocks stay collapsed.', tab: 'setup' },
-      { title: '4. Rebar schedule', body: 'Add Column/Beam/Pad. Rename e.g. 1F-C1. Enter Nos, sizes, bar diameter, spacing — kg calculates including stirrups.', tab: 'setup' },
-      { title: '5. Slab panels (optional)', body: 'Open Slab panels. Floor, Nos, short×long, thickness, shape. Suggest bars for active panel. GF without basement = slab on grade.', tab: 'setup' },
-      { title: '6. Roof truss (optional)', body: 'Open Roof truss & purlins only if not RC deck. Choose type, span, purlins. Enter plan m², purlin m, plates/bolts. Separate from the Steel RHS section.', tab: 'setup' },
-      { title: '7. Steel RHS/CHS (optional)', body: 'Open Steel structure for frames. Enter H, B, t (can be under 1 mm), length, Nos. App calculates kg/m. Use Add steel members to takeoff — only for this section, not truss.', tab: 'setup' },
-      { title: '8. Takeoff', body: 'Open Quantity Takeoff. Auto-fill from GFA, then adjust. Excavation split by depth (1.5 m / 3 m / over). Fill backfill and cart-away. M&E stay 0 until you enter qty.', tab: 'takeoff' },
-      { title: '9. Rates', body: 'Open Resources & Rates. Edit material, manpower, machinery if needed, then rebuild unit rates.', tab: 'rates' },
-      { title: '10. Generate BOQ', body: 'Generate BOQ from takeoff. Items tagged per building. Undo last Generate if needed. Check Summary.', tab: 'boq' },
-      { title: '11. Export Excel', body: 'Professional Excel with Ethiopian BOQ style. Pay only on first export of that project name.', tab: 'export' }
-    ];
+    const WIZARD_BY_LANG = {
+      en: [
+        { title: 'Welcome to EthioBuild', body: 'Step-by-step estimating for Ethiopian projects: buildings, takeoff, rates, BOQ and Excel. Follow each step — you can go Back anytime.', tab: 'setup' },
+        { title: 'Step 1 — Buildings', body: 'Open “1. Project Setup”. Add each building/block and set the ACTIVE one. Takeoff and rebar apply to the active building.', tab: 'setup' },
+        { title: 'Step 2 — Project info', body: 'Enter type, floor areas, foundation (pad, trench masonry, mat or pile), soil, seismic and wind. City sets location defaults.', tab: 'setup' },
+        { title: 'Step 3 — Specs & finishes', body: 'Choose doors/windows (or custom size in mm), roof CGI/EGA gauge, and finishes. Optional sections stay collapsed until you open them.', tab: 'setup' },
+        { title: 'Step 4 — Rebar schedule', body: 'Add columns, beams, pads. Rename members (e.g. 1F-C1). Enter Nos, sizes, bar Ø and spacing — kg is calculated including stirrups.', tab: 'setup' },
+        { title: 'Step 5 — Slab panels (optional)', body: 'Open Slab panels. Add floor, Nos, short×long, thickness. Use “Suggest bars”. Ground floor without basement is treated as slab on grade.', tab: 'setup' },
+        { title: 'Step 6 — Truss & steel (optional)', body: 'Roof truss: only if not RC deck. Steel RHS/SHS/CHS: enter dimensions and length — the app calculates weight. Separate sections.', tab: 'setup' },
+        { title: 'Step 7 — Quantity Takeoff', body: 'Open “2. Quantity Takeoff”. Auto-fill from GFA, then adjust. Excavation is by depth (1.5 m / 3 m / over). Include backfill where needed.', tab: 'takeoff' },
+        { title: 'Step 8 — Rates (optional)', body: 'Open “3. Resources & Rates” to review material, manpower and machinery. Change only if your market differs.', tab: 'rates' },
+        { title: 'Step 9 — Generate BOQ', body: 'At the bottom of Takeoff, click Generate BOQ. Other buildings already generated stay in the bill. Use Undo if you clicked by mistake.', tab: 'boq' },
+        { title: 'Step 10 — Summary & finish', body: 'Open Summary to review totals by building. When the estimate looks right, use Export for a professional Excel file.', tab: 'summary' }
+      ],
+      am: [
+        { title: 'እንኳን ወደ EthioBuild በደህና መጡ', body: 'ለኢትዮጵያ ፕሮጀክቶች ደረጃ በደረጃ ግምት። እያንዳንዱን ደረጃ ይከተሉ — በማንኛውም ጊዜ ተመለስ ማለት ይችላሉ።', tab: 'setup' },
+        { title: 'ደረጃ 1 — ህንጻዎች', body: '“1. Project Setup” ይክፈቱ። ህንጻ ያክሉ እና ACTIVE ያድርጉ። ቁጥር መውሰድ ለንቁ ህንጻ ነው።', tab: 'setup' },
+        { title: 'ደረጃ 2 — የፕሮጀክት መረጃ', body: 'ዓይነት፣ የወለል ስፋት፣ መሠረት፣ አፈር፣ የመሬት መንቀጥቀጥ፣ ንፋስ። ከተማ ነባሪዎችን ያስተካክላል።', tab: 'setup' },
+        { title: 'ደረጃ 3 — መግለጫዎች', body: 'በር/መስኮት፣ ጣሪያ CGI/EGA፣ ፊኒሽ። አማራጭ ክፍሎች ተዘግተው ይቆያሉ።', tab: 'setup' },
+        { title: 'ደረጃ 4 — የብረት መርሐግብር', body: 'አምድ፣ ጨረር፣ ፓድ። ስም (1F-C1)፣ ብዛት፣ መጠን፣ ዲያሜትር — ኪግ ይሰላል።', tab: 'setup' },
+        { title: 'ደረጃ 5 — ስላብ (አማራጭ)', body: 'Slab panels፡ ወለል፣ Nos፣ አጭር×ረጅም። Suggest bars። ያለ ቤዝመንት GF በአፈር ላይ ነው።', tab: 'setup' },
+        { title: 'ደረጃ 6 — ትረስ/ብረት (አማራጭ)', body: 'ትረስ ለ RC ያልሆነ ጣሪያ። RHS/CHS፡ ልኬት እና ርዝመት — ክብደት ይሰላል።', tab: 'setup' },
+        { title: 'ደረጃ 7 — ቁጥር መውሰድ', body: 'Quantity Takeoff፡ ከ GFA በራስ ሙላ። ቁፋሮ በጥልቀት። ባክፊል።', tab: 'takeoff' },
+        { title: 'ደረጃ 8 — ዋጋዎች', body: 'Resources & Rates — ገበያዎ ከተለየ ብቻ ይቀይሩ።', tab: 'rates' },
+        { title: 'ደረጃ 9 — BOQ', body: 'Generate BOQ በ Takeoff ግርጌ። Undo በስህተት ከጫኑ።', tab: 'boq' },
+        { title: 'ደረጃ 10 — ማጠቃለያ', body: 'Summary ይመልከቱ። ግምቱ ሲረጋጋ Excel Export።', tab: 'summary' }
+      ],
+      om: [
+        { title: 'Baga gara EthioBuild dhuftan', body: 'Gatii ijaarsa Itoophiyaa sadarkaan hordofaa. Deebi\'uu ni dandeessa.', tab: 'setup' },
+        { title: 'Tarkaanfii 1 — Ijaarsa', body: 'Project Setup: ijaarsa dabali, ACTIVE godhi.', tab: 'setup' },
+        { title: 'Tarkaanfii 2 — Odeeffannoo', body: 'Gosa, bal\'ina, bu\'uura, biyyee, seysmik, bubbee.', tab: 'setup' },
+        { title: 'Tarkaanfii 3 — Specs', body: 'Balbala, foddaa, roof, finish filadhu.', tab: 'setup' },
+        { title: 'Tarkaanfii 4 — Rebar', body: 'Column/beam/pad: Nos, size, Ø, spacing.', tab: 'setup' },
+        { title: 'Tarkaanfii 5 — Slab', body: 'Slab panels: floor, Nos, short×long; Suggest bars.', tab: 'setup' },
+        { title: 'Tarkaanfii 6 — Truss/steel', body: 'Truss yoo RC hin taane. RHS: size fi length.', tab: 'setup' },
+        { title: 'Tarkaanfii 7 — Takeoff', body: 'Auto-fill GFA; qotinsa depth dhaan.', tab: 'takeoff' },
+        { title: 'Tarkaanfii 8 — Rates', body: 'Resources ilaali yoo barbaachise.', tab: 'rates' },
+        { title: 'Tarkaanfii 9 — BOQ', body: 'Generate BOQ; Undo yoo dogoggora.', tab: 'boq' },
+        { title: 'Tarkaanfii 10 — Xumura', body: 'Summary ilaali; Excel Export.', tab: 'summary' }
+      ]
+    };
+    function getWizardSteps() {
+      const lang = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'en';
+      return WIZARD_BY_LANG[lang] || WIZARD_BY_LANG.en;
+    }
+    var WIZARD_STEPS = WIZARD_BY_LANG.en;
     let wizardStep = 0;
     function startWizard() {
       wizardStep = 0;
@@ -5764,13 +5807,20 @@
       localStorage.setItem('eb_wizard_seen', '1');
     }
     function renderWizard() {
-      const s = WIZARD_STEPS[wizardStep];
+      const steps = (typeof getWizardSteps === 'function') ? getWizardSteps() : WIZARD_STEPS;
+      const s = steps[wizardStep];
       if (!s) return;
       document.getElementById('wizardTitle').textContent = s.title;
       document.getElementById('wizardBody').textContent = s.body;
+      const lab = document.getElementById('wizardStepLabel');
+      if (lab) lab.textContent = ((currentLang === 'am') ? 'ደረጃ ' : 'Step ') + (wizardStep + 1) + ' / ' + steps.length;
       document.getElementById('wizardPrevBtn').style.visibility = wizardStep === 0 ? 'hidden' : 'visible';
-      document.getElementById('wizardNextBtn').textContent = wizardStep === WIZARD_STEPS.length - 1 ? 'Finish' : 'Next';
-      document.getElementById('wizardDots').innerHTML = WIZARD_STEPS.map((_, i) =>
+      const L = { finish:{en:'Finish',am:'ጨርስ',om:"Xumuri"}, next:{en:'Next',am:'ቀጣይ',om:'Itti fufi'}, back:{en:'Back',am:'ተመለስ',om:"Deebi'i"} };
+      const lang = currentLang || 'en';
+      document.getElementById('wizardNextBtn').textContent = wizardStep === steps.length - 1 ? (L.finish[lang]||L.finish.en) : (L.next[lang]||L.next.en);
+      const pb = document.getElementById('wizardPrevBtn');
+      if (pb) pb.textContent = L.back[lang] || L.back.en;
+      document.getElementById('wizardDots').innerHTML = steps.map((_, i) =>
         `<span class="h-1.5 flex-1 rounded-full ${i === wizardStep ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}"></span>`
       ).join('');
       if (s.tab) {
@@ -5787,7 +5837,128 @@
       if (wizardStep > 0) { wizardStep--; renderWizard(); }
     }
 
+    
+    const HELP_BY_LANG = {
+      en: {
+        title: 'How to use EthioBuild',
+        startWizard: 'Start guided wizard',
+        startWizardHint: 'Step-by-step walkthrough — best for first-time users',
+        stepsTitle: 'Main steps',
+        steps: [
+          '<strong>Buildings first</strong> — add blocks, set the active building.',
+          '<strong>Project info</strong> — floors, areas, foundation, soil, city.',
+          '<strong>Specs</strong> — doors/windows (custom mm OK), roof gauge, finishes.',
+          '<strong>Rebar &amp; slabs</strong> — schedule members; optional slab panels with Suggest bars.',
+          '<strong>Takeoff</strong> — Auto-fill from GFA, adjust excavation by depth, backfill.',
+          '<strong>Rates</strong> — review only if your local prices differ.',
+          '<strong>Generate BOQ</strong> — at the bottom of Takeoff. Undo if needed.',
+          '<strong>Summary</strong> — check totals by building, then Export Excel when ready.'
+        ],
+        optionalTitle: 'Optional sections (own ▼)',
+        optional: [
+          '<strong>Slab panels</strong> — multi-floor panels, Nos, shapes; GF on grade without basement.',
+          '<strong>Roof truss</strong> — timber/steel truss only (not RC deck).',
+          '<strong>Steel RHS/SHS/CHS</strong> — size &amp; length; app calculates kg. Separate from truss.'
+        ],
+        tipsTitle: 'Tips',
+        tips: [
+          'Sections start collapsed — open only what you need.',
+          'Switch active building before filling takeoff for that block.',
+          'New Project clears the screen; saved projects on this device are kept.'
+        ],
+        gotIt: 'Got it'
+      },
+      am: {
+        title: 'EthioBuild እንዴት እንደሚጠቀሙ',
+        startWizard: 'የመመሪያ wizard ጀምር',
+        startWizardHint: 'ደረጃ በደረጃ — ለመጀመሪያ ጊዜ ተጠቃሚዎች',
+        stepsTitle: 'ዋና ደረጃዎች',
+        steps: [
+          '<strong>ህንጻዎች</strong> — ብሎኮች ያክሉ፣ ንቁ ህንጻ ይምረጡ።',
+          '<strong>የፕሮጀክት መረጃ</strong> — ወለሎች፣ ስፋት፣ መሠረት፣ አፈር።',
+          '<strong>መግለጫዎች</strong> — በር/መስኮት፣ ጣሪያ፣ ፊኒሽ።',
+          '<strong>ብረት እና ስላብ</strong> — መርሐግብር እና ፓነሎች።',
+          '<strong>ቁጥር መውሰድ</strong> — ከ GFA በራስ ሙላ፣ ቁፋሮ በጥልቀት።',
+          '<strong>ዋጋዎች</strong> — ገበያዎ ከተለየ ብቻ።',
+          '<strong>BOQ</strong> — በ Takeoff ግርጌ Generate።',
+          '<strong>ማጠቃለያ</strong> — በህንጻ ወጪ፣ ከዚያ Excel Export።'
+        ],
+        optionalTitle: 'አማራጭ ክፍሎች',
+        optional: [
+          '<strong>ስላብ ፓነሎች</strong> — ወለል፣ Nos፣ ቅርጽ።',
+          '<strong>ትረስ</strong> — የእንጨት/ብረት ትረስ።',
+          '<strong>ብረት RHS/CHS</strong> — ልኬት እና ርዝመት።'
+        ],
+        tipsTitle: 'ምክሮች',
+        tips: [
+          'ክፍሎች ተዘግተው ይጀምራሉ።',
+          'ከመሙላት በፊት ACTIVE ህንጻ ይምረጡ።',
+          'New Project ገጹን ያጸዳል።'
+        ],
+        gotIt: 'ገባኝ'
+      },
+      om: {
+        title: 'Akkamitti EthioBuild fayyadamuu',
+        startWizard: 'Wizard qajeelchaa jalqabi',
+        startWizardHint: 'Tarkaanfii tokkoon tokkoo',
+        stepsTitle: 'Tarkaanfiiwwan ijoo',
+        steps: [
+          '<strong>Ijaarsa</strong> — blocks dabali, active godhi.',
+          '<strong>Odeeffannoo</strong> — floor, area, foundation.',
+          '<strong>Specs</strong> — balbala, foddaa, roof, finish.',
+          '<strong>Rebar / slab</strong> — schedule fi panels.',
+          '<strong>Takeoff</strong> — Auto-fill GFA.',
+          '<strong>Rates</strong> — yoo barbaachise.',
+          '<strong>BOQ</strong> — Generate Takeoff jalatti.',
+          '<strong>Summary</strong> — Excel Export.'
+        ],
+        optionalTitle: 'Filannoo',
+        optional: [
+          '<strong>Slab panels</strong>',
+          '<strong>Truss</strong>',
+          '<strong>Steel RHS/CHS</strong>'
+        ],
+        tipsTitle: 'Gorsa',
+        tips: [
+          'Kutaaleen cufamanii jalqabu.',
+          'Ijaarsa active godhi dursee.',
+          'New Project qulqulleessa.'
+        ],
+        gotIt: 'Argadhe'
+      }
+    };
+
+    function renderHelpContent() {
+      const lang = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'en';
+      const H = HELP_BY_LANG[lang] || HELP_BY_LANG.en;
+      const titleEl = document.getElementById('helpTitle');
+      if (titleEl) titleEl.textContent = H.title;
+      const got = document.getElementById('helpGotIt');
+      if (got) got.textContent = H.gotIt || 'Got it';
+      const box = document.getElementById('helpDynamic');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 mb-1">
+          <button type="button" onclick="closeHelp(); startWizard();" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">${H.startWizard}</button>
+          <p class="text-[11px] text-center text-gray-500 mt-1">${H.startWizardHint}</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-blue-600 mb-1">${H.stepsTitle}</h3>
+          <ol class="list-decimal list-inside space-y-1.5 text-gray-600 dark:text-gray-300">${H.steps.map(s=>'<li>'+s+'</li>').join('')}</ol>
+        </div>
+        <div>
+          <h3 class="font-semibold text-emerald-600 mb-1">${H.optionalTitle}</h3>
+          <ul class="space-y-1.5 text-gray-600 dark:text-gray-300">${H.optional.map(s=>'<li>'+s+'</li>').join('')}</ul>
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-700 dark:text-gray-200 mb-1">${H.tipsTitle}</h3>
+          <ul class="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-300">${H.tips.map(s=>'<li>'+s+'</li>').join('')}</ul>
+        </div>`;
+    }
+
+
     function openHelp() {
+      if (typeof renderHelpContent === 'function') renderHelpContent();
       document.getElementById('helpModal').classList.remove('hidden');
       document.getElementById('helpModal').classList.add('flex');
     }
