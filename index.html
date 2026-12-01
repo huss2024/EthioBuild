@@ -1587,17 +1587,7 @@
               </div>
               </details>
 
-            <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
-              <h3 class="font-semibold mb-1 text-sm">Quick Actions</h3>
-              <p class="text-xs text-gray-500 mb-2">Recommended order for new projects</p>
-              <div class="flex flex-col sm:flex-row sm:flex-wrap gap-1.5">
-                <button onclick="autoEstimateFromGFA()" class="py-2 px-3 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-xl font-medium text-sm">1. Auto-fill Takeoff from GFA</button>
-                <button onclick="generateFromTakeoff()" class="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium text-sm">2. Generate BOQ from Takeoff</button>
-                <button type="button" onclick="undoLastBoqGenerate()" class="py-2 px-3 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-700 rounded-xl font-medium text-sm">Undo last Generate BOQ</button>
-                <button onclick="document.querySelector('[data-tab=summary]').click()" class="py-2 px-3 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-xl font-medium text-sm">3. View Summary & Charts</button>
-                <p class="text-[10px] text-gray-500 w-full basis-full">If you click Generate by mistake, use Undo to restore the previous bill.</p>
-              </div>
-            </div>
+            
         </div>
       
         </div>
@@ -2141,6 +2131,18 @@
         </div>
       </details>
 
+
+      
+            <div class="bg-white dark:bg-gray-900 rounded-2xl border border-emerald-200 dark:border-emerald-800 p-4 mt-4 mb-2">
+              <h3 class="font-semibold mb-1 text-sm text-emerald-800 dark:text-emerald-200">Generate BOQ &amp; next steps</h3>
+              <p class="text-[11px] text-gray-500 mb-2">After Setup + Takeoff (and Rates if needed): generate for the <strong>active building</strong>. Other buildings already generated stay in the BOQ. No confirm each time — use <strong>Undo</strong> if you clicked by mistake.</p>
+              <div class="flex flex-col sm:flex-row sm:flex-wrap gap-1.5">
+                <button type="button" onclick="autoEstimateFromGFA()" class="py-2 px-3 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-xl font-medium text-sm">Auto-fill Takeoff from GFA</button>
+                <button type="button" onclick="generateFromTakeoff()" class="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium text-sm">Generate BOQ from Takeoff</button>
+                <button type="button" onclick="undoLastBoqGenerate()" class="py-2 px-3 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-700 rounded-xl font-medium text-sm">Undo last Generate BOQ</button>
+                <button type="button" onclick="document.querySelector('[data-tab=summary]')?.click(); var d=document.getElementById('tab-summary'); if(d) d.open=true;" class="py-2 px-3 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-xl font-medium text-sm">View Summary &amp; Charts</button>
+              </div>
+            </div>
 
       <!-- RATES: Resources + Material / Manpower / Machinery build-up -->
       <details id="tab-rates" class="section-collapse tab-content py-2 border-t border-gray-100 dark:border-gray-800">
@@ -6223,11 +6225,7 @@
     }
     function generateFromTakeoff() {
       try {
-      // Soft in-app confirm (not browser alert) if BOQ already exists
-      if (!window._boqGenerateForce && typeof boqItems !== 'undefined' && boqItems.length > 0) {
-        showBoqReplaceConfirm(boqItems.length);
-        return;
-      }
+      // No repeated confirm — regenerate merges/updates quietly; user can Undo last Generate
       window._boqGenerateForce = false;
 
       // Snapshot current BOQ for undo
