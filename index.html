@@ -1020,6 +1020,7 @@
                     <tr>
                       <th class="px-2 py-1.5 text-left">Member</th>
                       <th class="px-2 py-1.5" title="How many members — or for slab: width of panel (m)">No.</th>
+                      <th class="px-2 py-1.5" title="Cross-section">Shape</th>
                       <th class="px-2 py-1.5">Size (mm)</th>
                       <th class="px-2 py-1.5" title="Member length (m) — or for slab: span (m)">Length (m)</th>
                       <th class="px-2 py-1.5" title="Number of main bars — or for slab: length of each bar (m)">Bars</th>
@@ -1036,7 +1037,11 @@
               </div>
               <div class="flex flex-wrap gap-2 mt-2">
                 <button type="button" onclick="addRebarRow('column')" class="px-2.5 py-1.5 text-xs bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 rounded-lg border border-transparent dark:border-blue-700/50">+ Column</button>
+                <button type="button" onclick="addRebarRow('column_circular')" class="px-2.5 py-1.5 text-xs bg-cyan-50 dark:bg-cyan-900/40 text-cyan-800 dark:text-cyan-200 rounded-lg border border-transparent dark:border-cyan-700/50">+ Circular column</button>
+                <button type="button" onclick="applyScheduleFormworkToTakeoff()" class="px-2.5 py-1.5 text-xs bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 rounded-lg" title="Write estimated member formwork into Takeoff">↗ Formwork → Takeoff</button>
                 <button type="button" onclick="addRebarRow('beam')" class="px-2.5 py-1.5 text-xs bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 rounded-lg border border-transparent dark:border-blue-700/50">+ Beam</button>
+                <button type="button" onclick="addRebarRow('beam_L')" class="px-2.5 py-1.5 text-xs bg-indigo-50 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 rounded-lg border border-transparent dark:border-indigo-700/50">+ L-beam</button>
+                <button type="button" onclick="addRebarRow('beam_T')" class="px-2.5 py-1.5 text-xs bg-indigo-50 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 rounded-lg border border-transparent dark:border-indigo-700/50">+ T-beam</button>
                 <button type="button" onclick="addRebarRow('pad')" class="px-2.5 py-1.5 text-xs bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 rounded-lg border border-transparent dark:border-blue-700/50">+ Pad footing</button>
                 <button type="button" onclick="addRebarRow('raft')" class="px-2.5 py-1.5 text-xs bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 rounded-lg border border-transparent dark:border-blue-700/50">+ Raft/mat</button>
                 <button type="button" onclick="addRebarRow('pile')" class="px-2.5 py-1.5 text-xs bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 rounded-lg border border-transparent dark:border-blue-700/50">+ Pile</button>
@@ -1362,6 +1367,10 @@
                       <tr class="border-b border-blue-100 dark:border-blue-900/50">
                         <td class="py-1.5 pr-4">Total (tonnes)</td>
                         <td class="py-1.5 text-right font-bold tabular-nums"><span id="rebarScheduleTonne">0</span> t</td>
+                      </tr>
+                      <tr class="border-b border-blue-100 dark:border-blue-900/50">
+                        <td class="py-1.5 pr-4">Est. formwork from members (m²)</td>
+                        <td class="py-1.5 text-right font-bold tabular-nums"><span id="scheduleFormworkM2">0</span> m²</td>
                       </tr>
                       <tr>
                         <td class="py-1.5 pr-4 text-xs text-slate-600 dark:text-slate-400" colspan="2">Includes main bars + stirrups/links (from Ø, spacing &amp; member size)</td>
@@ -2888,12 +2897,12 @@
     };
 
     // ===== RESOURCE LIBRARY (Ethiopia current-market style defaults) =====
-    const DEFAULT_RESOURCES = { // Indicative Addis market Nov 28, 2026 (cement ~1,150–1,280/bag; rebar ~220 ETB/kg; labour & plant rental) — edit on Rates tab
+    const DEFAULT_RESOURCES = { // Indicative Addis market Dec 02, 2026 (cement ~1,150–1,280/bag; rebar ~220 ETB/kg; labour & plant rental) — edit on Rates tab
       // Materials (ETB)
-      cement_opc: { name: 'Cement OPC 42.5 (50kg)', unit: 'bag', price: 1280, cat: 'material' },
-      cement_opc_52: { name: 'Cement OPC 52.5 (50kg)', unit: 'bag', price: 1380, cat: 'material' },
-      cement_ppc: { name: 'Cement PPC (50kg)', unit: 'bag', price: 1150, cat: 'material' },
-      cement_bag: { name: 'Cement general (50kg bag)', unit: 'bag', price: 1200, cat: 'material' },
+      cement_opc: { name: 'Cement OPC 42.5 (50kg)', unit: 'bag', price: 1320, cat: 'material' },
+      cement_opc_52: { name: 'Cement OPC 52.5 (50kg)', unit: 'bag', price: 1420, cat: 'material' },
+      cement_ppc: { name: 'Cement PPC (50kg)', unit: 'bag', price: 1180, cat: 'material' },
+      cement_bag: { name: 'Cement general (50kg bag)', unit: 'bag', price: 1250, cat: 'material' },
       cement_src: { name: 'Cement SRC (sulphate resistant)', unit: 'bag', price: 1350, cat: 'material' },
       cement_white: { name: 'White cement (50kg)', unit: 'bag', price: 1600, cat: 'material' },
       rebar_s300_8: { name: 'Rebar S-300 Ø8 mm', unit: 'kg', price: 205, cat: 'material' },
@@ -2909,7 +2918,7 @@
       rebar_s500_16: { name: 'Rebar S-500 Ø16 mm', unit: 'kg', price: 230, cat: 'material' },
       rebar_s500_20: { name: 'Rebar S-500 Ø20 mm', unit: 'kg', price: 232, cat: 'material' },
       rebar_s500_25: { name: 'Rebar S-500 Ø25 mm', unit: 'kg', price: 235, cat: 'material' },
-      rebar_kg: { name: 'Reinforcement bar (avg mix)', unit: 'kg', price: 220, cat: 'material' },
+      rebar_kg: { name: 'Reinforcement bar (avg mix)', unit: 'kg', price: 230, cat: 'material' },
       cgi_35: { name: 'CGI sheet 35 gauge (light)', unit: 'm²', price: 480, cat: 'material' },
       cgi_32: { name: 'CGI sheet 32 gauge', unit: 'm²', price: 1300, cat: 'material' },
       cgi_30: { name: 'CGI sheet 30 gauge', unit: 'm²', price: 1100, cat: 'material' },
@@ -2929,7 +2938,7 @@
 
       aggregate_m3: { name: 'Aggregate (gravel)', unit: 'm³', price: 4500, cat: 'material' },
       water_m3: { name: 'Water', unit: 'm³', price: 80, cat: 'material' },
-      rebar_kg: { name: 'Reinforcement bar', unit: 'kg', price: 220, cat: 'material' },
+      rebar_kg: { name: 'Reinforcement bar', unit: 'kg', price: 230, cat: 'material' },
       pt_strand_kg: { name: 'PT strand / prestressing tendon', unit: 'kg', price: 280, cat: 'material' },
       pt_duct_m: { name: 'PT duct / sheathing', unit: 'm', price: 120, cat: 'material' },
       pt_anchor_set: { name: 'PT anchorage set (live/dead)', unit: 'nr', price: 4800, cat: 'material' },
@@ -3880,8 +3889,11 @@
     function addRebarRow(type) {
 
       const defaults = {
-        column: { type:'column', label:'Column', nos:4, size:'300x300', len:3.0, mainBars:8, mainDia:16, grade:'S-400', distDia:8, spacing:150 },
-        beam: { type:'beam', label:'Beam', nos:10, size:'200x400', len:4.5, mainBars:4, mainDia:16, grade:'S-400', distDia:8, spacing:150 },
+        column: { type:'column', label:'Column', shape:'rect', nos:4, size:'300x300', len:3.0, mainBars:8, mainDia:16, grade:'S-400', distDia:8, spacing:150 },
+        column_circular: { type:'column', label:'Circular column', shape:'circular', nos:4, size:'Ø400', len:3.0, mainBars:8, mainDia:16, grade:'S-400', distDia:8, spacing:150 },
+        beam: { type:'beam', label:'Beam', shape:'rect', nos:10, size:'200x400', len:4.5, mainBars:4, mainDia:16, grade:'S-400', distDia:8, spacing:150 },
+        beam_L: { type:'beam', label:'L-beam', shape:'L', nos:4, size:'200x400x100x350', len:4.5, mainBars:4, mainDia:16, grade:'S-400', distDia:8, spacing:150 },
+        beam_T: { type:'beam', label:'T-beam', shape:'T', nos:6, size:'200x400x100x600', len:4.5, mainBars:4, mainDia:16, grade:'S-400', distDia:8, spacing:150 },
         slab: { type:'slab', label:'Slab +ve (short span)', nos:1, size:'150 thk', len:4.0, panelW:8.0, barLen:4.0, mainBars:0, mainDia:10, grade:'S-300', distDia:8, spacing:150 },
         pad: { type:'pad', label:'Pad footing', nos:4, size:'1500x1500x400', len:1.5, mainBars:8, mainDia:12, grade:'S-300', distDia:10, spacing:150 },
         raft: { type:'raft', label:'Raft/mat', nos:1, size:'300 thk', len:100, mainBars:0, mainDia:12, grade:'S-400', distDia:12, spacing:150 },
@@ -3953,33 +3965,133 @@
       window._lastSlabBatch = null;
       showToast(n ? ('Removed ' + n + ' slab helper row(s)') : 'Nothing to undo');
     }
-    function parseMemberSizeMm(size) {
-      // Parse "300x300", "200x400", "1500x1500x400", "Ø400" → {w,h,d} in mm
-      const s = String(size || '');
-      const circ = /[Øø]\s*(\d+)/i.exec(s);
-      if (circ) {
-        const d = parseFloat(circ[1]) || 400;
-        return { w: d, h: d, d: d, circular: true };
+    function parseMemberSizeMm(size, shapeHint) {
+      // "300x300", "200x400", "Ø400", "L 200x400x100x350" → mm dims + shape
+      const s = String(size || "");
+      const shape = String(shapeHint || "").toLowerCase();
+      const circMatch = /[Øø]\s*(\d+)/i.exec(s);
+      if (circMatch || shape === "circular" || shape === "circle" || shape === "round") {
+        let d = circMatch ? parseFloat(circMatch[1]) : NaN;
+        if (!(d > 0)) {
+          const n = s.match(/(\d+(?:\.\d+)?)/);
+          d = n ? parseFloat(n[1]) : 400;
+        }
+        return { w: d, h: d, d: d, circular: true, shape: "circular" };
       }
       const parts = s.match(/(\d+(?:\.\d+)?)/g);
-      if (!parts || !parts.length) return { w: 300, h: 300, d: 300, circular: false };
+      if (!parts || !parts.length) {
+        return { w: 300, h: 300, d: 300, tf: 100, bf: 400, circular: false, shape: shape || "rect" };
+      }
       const nums = parts.map(parseFloat);
-      return { w: nums[0] || 300, h: nums[1] || nums[0] || 300, d: nums[2] || nums[1] || nums[0] || 300, circular: false };
+      if (shape === "l" || shape === "t" || shape === "inverted_t") {
+        return {
+          w: nums[0] || 200,
+          h: nums[1] || 400,
+          d: nums[1] || 400,
+          tf: nums[2] || 100,
+          bf: nums[3] || ((nums[0] || 200) * 2),
+          circular: false,
+          shape: shape === "l" ? "L" : (shape === "inverted_t" ? "inverted_T" : "T")
+        };
+      }
+      return {
+        w: nums[0] || 300,
+        h: nums[1] || nums[0] || 300,
+        d: nums[2] || nums[1] || nums[0] || 300,
+        circular: false,
+        shape: "rect"
+      };
     }
     function stirrupLengthM(r) {
-      // Perimeter of one closed stirrup + hooks (approx 2×10d or 200mm)
-      const dim = parseMemberSizeMm(r.size);
+      // Closed stirrup / ring length including hooks
+      const dim = parseMemberSizeMm(r.size, r.shape);
       const distDia = parseInt(r.distDia, 10) || 8;
-      const cover = 25; // mm nominal cover allowance inside perimeter
-      if (dim.circular) {
-        const dia = Math.max(50, dim.d - 2 * cover);
-        return (Math.PI * dia / 1000) + (20 * distDia / 1000); // ring + hooks
+      const cover = 25;
+      const hook = (20 * distDia) / 1000; // ~2×10d
+      if (dim.circular || r.shape === "circular") {
+        const dia = Math.max(50, (dim.d || dim.w) - 2 * cover);
+        return (Math.PI * dia / 1000) + hook;
+      }
+      if (dim.shape === "L" || r.shape === "L") {
+        // approximate outer polyline for L-stirrup
+        const bw = Math.max(40, dim.w - 2 * cover) / 1000;
+        const h = Math.max(40, dim.h - 2 * cover) / 1000;
+        const bf = Math.max(bw, (dim.bf || dim.w * 2) / 1000);
+        const tf = Math.max(0.05, (dim.tf || 100) / 1000);
+        return (2 * h + 2 * bf + 2 * (bf - bw)) * 0.55 + hook; // practical L link length
+      }
+      if (dim.shape === "T" || dim.shape === "inverted_T" || r.shape === "T" || r.shape === "inverted_T") {
+        const bw = Math.max(40, dim.w - 2 * cover) / 1000;
+        const h = Math.max(40, dim.h - 2 * cover) / 1000;
+        const bf = Math.max(bw, (dim.bf || dim.w * 2) / 1000);
+        // closed link around web + flange engagement approx
+        return (2 * (bw + h) + 0.5 * bf) + hook;
       }
       const a = Math.max(40, dim.w - 2 * cover) / 1000;
       const b = Math.max(40, dim.h - 2 * cover) / 1000;
-      // closed stirrup: 2a+2b + hooks (~10d each end, two hooks)
-      return 2 * (a + b) + (20 * distDia / 1000);
+      return 2 * (a + b) + hook;
     }
+
+    /** Formwork contact area (m²) for one schedule row */
+    function formworkAreaM2(r) {
+      const nos = parseFloat(r.nos) || 0;
+      const len = parseFloat(r.len) || 0;
+      const dim = parseMemberSizeMm(r.size, r.shape);
+      if (!(nos > 0 && len > 0)) return 0;
+      if (r.type === "pad" || r.type === "raft") {
+        // sides + bottom optional: contact sides only typical for BOQ formwork to sides
+        if (dim.circular) return nos * Math.PI * (dim.d / 1000) * len;
+        return nos * 2 * ((dim.w + dim.h) / 1000) * len;
+      }
+      if (r.type === "pile") {
+        return nos * Math.PI * ((dim.d || dim.w) / 1000) * len;
+      }
+      if (dim.circular || r.shape === "circular") {
+        // cylindrical column formwork
+        return nos * Math.PI * (dim.d / 1000) * len;
+      }
+      if (dim.shape === "L" || r.shape === "L") {
+        const bw = dim.w / 1000, h = dim.h / 1000, bf = (dim.bf || dim.w * 2) / 1000, tf = (dim.tf || 100) / 1000;
+        const peri = 2 * h + 2 * bf - bw; // outer faces rough
+        return nos * peri * len;
+      }
+      if (dim.shape === "T" || dim.shape === "inverted_T" || r.shape === "T" || r.shape === "inverted_T") {
+        const bw = dim.w / 1000, h = dim.h / 1000, bf = (dim.bf || dim.w * 2) / 1000;
+        const peri = 2 * h + bf + Math.max(0, bf - bw); // soffit + sides approx
+        return nos * peri * len;
+      }
+      // rectangular column/beam: sides only (not top of beam for formwork soffit: beams include 3 faces)
+      if (r.type === "beam" || r.type === "strap") {
+        return nos * ((dim.w + 2 * dim.h) / 1000) * len; // soffit + 2 sides
+      }
+      // column rectangular
+      return nos * (2 * (dim.w + dim.h) / 1000) * len;
+    }
+
+    function applyScheduleFormworkToTakeoff() {
+      const a = sumScheduleFormworkM2();
+      const el = document.getElementById('to_formwork');
+      if (!el) { alert('Takeoff formwork field not found'); return; }
+      const cur = parseFloat(el.value) || 0;
+      // Suggest: use max of current and schedule so user does not lose manual entry
+      el.value = Math.max(cur, a);
+      el.classList.add('ring-2', 'ring-emerald-400');
+      setTimeout(() => el.classList.remove('ring-2', 'ring-emerald-400'), 2000);
+      try {
+        if (typeof saveActiveBuildingTakeoff === 'function') saveActiveBuildingTakeoff();
+      } catch (e) {}
+    }
+    function sumScheduleFormworkM2() {
+      if (typeof rebarSchedule === "undefined" || !rebarSchedule.length) return 0;
+      let a = 0;
+      rebarSchedule.forEach(r => {
+        if (r.type === "slab" || r.type === "slab_line") return;
+        a += formworkAreaM2(r);
+      });
+      return Math.round(a * 10) / 10;
+    }
+
+
     function estimateRowKg(r) {
       const dia = parseInt(r.mainDia,10) || 12;
       const area = BAR_AREA[dia] || 113;
@@ -4072,7 +4184,14 @@
         return `<tr class="border-b border-slate-100 dark:border-gray-800">
           <td class="px-1 py-1"><input type="text" data-rid="${r.id}" data-f="label" value="${r.label||r.type}" class="w-28 sm:w-36 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-xs font-medium" title="Rename e.g. 1F-C1, GF-B2"><button type="button" onclick="removeRebarRow('${r.id}')" class="text-red-500 dark:text-red-400 ml-0.5 font-bold" title="Remove">✕</button></td>
           <td class="px-1 py-1"><input type="number" step="0.1" data-rid="${r.id}" data-f="${nosField}" value="${nosVal}" class="w-14 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs text-right" title="${isSlab?'Panel / strip width (m)':'Number of members'}"></td>
-          <td class="px-1 py-1"><input type="text" data-rid="${r.id}" data-f="size" value="${r.size||''}" class="w-24 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs"></td>
+          <td class="px-1 py-1"><select data-rid="${r.id}" data-f="shape" class="w-[4.8rem] px-0.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-[10px]" title="Cross-section shape">
+            <option value="rect" ${(!r.shape||r.shape==='rect')?'selected':''}>Rect</option>
+            <option value="circular" ${r.shape==='circular'?'selected':''}>Circular</option>
+            <option value="L" ${r.shape==='L'?'selected':''}>L</option>
+            <option value="T" ${r.shape==='T'?'selected':''}>T</option>
+            <option value="inverted_T" ${r.shape==='inverted_T'?'selected':''}>Inv.T</option>
+          </select></td>
+          <td class="px-1 py-1"><input type="text" data-rid="${r.id}" data-f="size" value="${r.size||''}" class="w-24 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs" title="Rect: 300x300 | Circular: Ø400 | L/T: bw×h×tf×bf mm"></td>
           <td class="px-1 py-1"><input type="number" step="0.1" data-rid="${r.id}" data-f="len" value="${r.len}" class="w-16 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs text-right" title="${lenTitle}"></td>
           <td class="px-1 py-1"><input type="number" step="0.05" data-rid="${r.id}" data-f="${midField}" value="${midVal}" class="w-14 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs text-right" title="${midTitle}"></td>
           <td class="px-1 py-1"><select data-rid="${r.id}" data-f="mainDia" class="w-16 px-0.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 text-xs">${[8,10,12,14,16,20,25].map(d=>`<option value="${d}" ${d==r.mainDia?'selected':''}>${d}</option>`).join('')}</select></td>
@@ -4093,6 +4212,8 @@
       const total = rebarSchedule.reduce((s,r) => s + estimateRowKg(r), 0);
       document.getElementById('rebarScheduleTotal').textContent = total.toLocaleString();
       document.getElementById('rebarScheduleTonne').textContent = (total/1000).toFixed(2);
+      const fwEl = document.getElementById('scheduleFormworkM2');
+      if (fwEl && typeof sumScheduleFormworkM2 === 'function') fwEl.textContent = sumScheduleFormworkM2().toLocaleString();
       if (typeof renderSlabRebarTable === 'function') renderSlabRebarTable();
     }
     function onRebarField(e) {
@@ -4102,6 +4223,31 @@
       const row = rebarSchedule.find(r => String(r.id) === id);
       if (!row) return;
       let v = e.target.value;
+      if (f === 'shape') {
+        row.shape = v || 'rect';
+        // Helpful size defaults when shape changes
+        if (v === 'circular' && !/Ø|ø/.test(String(row.size || ''))) row.size = 'Ø400';
+        if (v === 'L' && !/x.*x.*x/i.test(String(row.size || ''))) row.size = '200x400x100x350';
+        if ((v === 'T' || v === 'inverted_T') && !/x.*x.*x/i.test(String(row.size || ''))) row.size = '200x400x100x600';
+        if (v === 'rect' && /Ø|ø/.test(String(row.size || ''))) row.size = (row.type === 'beam' ? '200x400' : '300x300');
+        // refresh size cell display without full table rebuild
+        const sizeInp = document.querySelector(`[data-rid="${id}"][data-f="size"]`);
+        if (sizeInp) sizeInp.value = row.size || '';
+        if (typeof scheduleRebarTotals === 'function') scheduleRebarTotals();
+        else if (typeof renderRebarSchedule === 'function') {
+          /* totals only preferred */
+        }
+        const kgCell = e.target.closest('tr') && e.target.closest('tr').querySelector('[data-kg]');
+        if (typeof estimateRowKg === 'function') {
+          const kg = estimateRowKg(row);
+          const tr = e.target.closest('tr');
+          if (tr) {
+            const cells = tr.querySelectorAll('td');
+            if (cells.length) cells[cells.length - 1].textContent = kg;
+          }
+        }
+        return;
+      }
       if (['nos','len','mainBars','mainDia','distDia','spacing','panelW','barLen'].includes(f)) {
         // Allow empty while typing; only coerce when field has a complete number or on blur
         if (v === '' || v === '-' || v === '.') {
